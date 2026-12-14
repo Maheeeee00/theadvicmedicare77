@@ -53,56 +53,82 @@
   }
 
   /* ---------- shared header & footer ---------- */
+  const ARROW = svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 18);
+  const CHEV = `<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   function header() {
     const page = document.body.dataset.page;
-    const nav = [["index.html", "Home", "home"], ["shop.html", "Shop all", "shop"], ["brands.html", "Brands", "brands"],
-      ["bulk-orders.html", "Bulk orders", "bulk"], ["about.html", "About us", "about"], ["contact.html", "Contact", "contact"]];
+    const on = k => k === page ? ' class="on" aria-current="page"' : "";
     const el = $("#site-header"); if (!el) return;
-    el.outerHTML = `<div class="topbar">${esc(S.announcement)} · WhatsApp ${esc(S.phone)}</div>
-    <header class="site-header"><div class="wrap">
-      <div class="hrow">
+    const wa = waLink("Assalam o Alaikum " + S.name + ", I have a question.");
+    el.outerHTML = `<div class="topbar"><div class="wrap">
+      <span class="side">${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 16)}Hospital linen &amp; medical wear</span>
+      <span class="mid">${esc(S.announcement)}</span>
+      <span class="side"><a href="${wa}" target="_blank" rel="noopener">WhatsApp ${esc(S.phone)}</a></span>
+    </div></div>
+    <header class="site-header" id="siteHeader">
+      <div class="wrap hrow">
         <a class="logo" href="index.html" aria-label="${esc(S.name)} home"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"><span><b>${esc(S.name)}</b><small>${esc(S.tagline.toUpperCase())}</small></span></a>
-        <form class="search" action="shop.html" role="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20)}<label class="sr" for="hq">Search products</label><input id="hq" name="q" type="search" placeholder="Search bedsheets, gowns, scrubs…" value="${esc(params.get("q") || "")}"></form>
+        <form class="search" action="shop.html" role="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20)}<label class="sr" for="hq">Search products</label><input id="hq" name="q" type="search" placeholder="Search bedsheets, gowns, scrubs…" value="${esc(params.get("q") || "")}"><button type="submit">Search</button></form>
         <div class="hicons">
-          <a class="iconbtn hide-sm" href="contact.html" aria-label="Contact us">${svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>')}</a>
-          <a class="iconbtn" href="cart.html" aria-label="Cart">${svg('<path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', 23)}<span class="badge" data-cart-count>0</span></a>
-          <button class="iconbtn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 24)}</button>
+          <a class="hact hide-sm" href="${wa}" target="_blank" rel="noopener"><span class="ic">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 24)}</span><span class="lbl"><small>Need help?</small><b>WhatsApp us</b></span></a>
+          <a class="hact" href="cart.html" aria-label="Cart"><span class="ic">${svg('<path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', 24)}<span class="badge" data-cart-count>0</span></span><span class="lbl"><small>Your</small><b>Cart</b></span></a>
+          <button class="hact menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 24)}</button>
         </div>
       </div>
-      <nav class="mainnav" id="mainnav" aria-label="Main">${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
-    </div></header>`;
-    $("#menuBtn").onclick = e => { const n = $("#mainnav"); n.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", n.classList.contains("open")); };
+      <nav class="navbar" id="navbar" aria-label="Main"><div class="wrap"><ul class="mainnav">
+        <li><a href="index.html"${on("home")}>Home</a></li>
+        <li><a href="shop.html"${on("shop")}>Shop ${CHEV}</a>
+          <div class="drop">${CATS.map(c => `<a href="shop.html?category=${c.id}"><span class="di">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("")}<a class="all" href="shop.html">View all products →</a></div></li>
+        <li><a href="brands.html"${on("brands") || on("brand")}>Brands ${CHEV}</a>
+          <div class="drop">${BRANDS.map(b => `<a href="brand.html?id=${b.id}"><span class="di" style="${b.logo ? "" : `background:${esc(b.color)};color:#fff`}">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : esc(b.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span>${esc(b.name)}</a>`).join("")}<a class="all" href="brands.html">All brands →</a></div></li>
+        <li><a href="bulk-orders.html"${on("bulk")}>Bulk orders</a></li>
+        <li><a href="about.html"${on("about")}>About us</a></li>
+        <li><a href="contact.html"${on("contact")}>Contact</a></li>
+        <li class="pill"><a href="${wa}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 16)}Order on WhatsApp</a></li>
+      </ul></div></nav>
+    </header>`;
+    $("#menuBtn").onclick = e => { const n = $("#navbar"); n.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", n.classList.contains("open")); };
+    const h = $("#siteHeader"); const onScroll = () => h.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", onScroll, { passive: true }); onScroll();
   }
 
   function footer() {
     const el = $("#site-footer"); if (!el) return;
     const soc = Object.entries(S.social || {}).filter(([, v]) => v);
     const socIcon = { facebook: '<path d="M15 3h-3a4 4 0 0 0-4 4v3H6v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/>', instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>', tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c.5 3 2.5 5 5 5"/>' };
+    const wa = waLink("Assalam o Alaikum " + S.name + ", I have a question.");
     el.outerHTML = `<footer class="site-footer"><div class="wrap">
       <div class="fgrid">
-        <div><b class="fbrand">${esc(S.name)}</b>${esc(S.tagline)}. Hospital linen and medical wear, delivered all over Pakistan.
-          ${soc.length ? `<div class="social">${soc.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener" aria-label="${k}">${svg(socIcon[k] || "", 18)}</a>`).join("")}</div>` : ""}</div>
-        <div><b>Shop</b><a href="shop.html">All products</a>${CATS.map(c => `<a href="shop.html?category=${c.id}">${esc(c.name)}</a>`).join("")}</div>
-        <div><b>Brands</b>${BRANDS.map(b => `<a href="brand.html?id=${b.id}">${esc(b.name)}</a>`).join("")}<a href="bulk-orders.html">Bulk orders</a></div>
-        <div><b>Help</b><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a><a href="contact.html">Contact us</a></div>
-        <div><b>Contact</b><a href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>${esc(S.address)}</span><br><span>${esc(S.hours)}</span></div>
+        <div>
+          <a class="flogo" href="index.html"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"><span><b>${esc(S.name)}</b><small>${esc(S.tagline.toUpperCase())}</small></span></a>
+          Hospital linen and medical wear for hospitals, clinics and homes, delivered all over Pakistan.
+          <div class="paychips" aria-label="Payment methods"><span>Cash on delivery</span><span>Bank transfer</span><span>JazzCash</span><span>Easypaisa</span></div>
+          ${soc.length ? `<div class="social">${soc.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener" aria-label="${k}">${svg(socIcon[k] || "", 18)}</a>`).join("")}</div>` : ""}
+        </div>
+        <div><h4>Shop</h4><a href="shop.html">All products</a>${CATS.map(c => `<a href="shop.html?category=${c.id}">${esc(c.name)}</a>`).join("")}</div>
+        <div><h4>Brands</h4>${BRANDS.map(b => `<a href="brand.html?id=${b.id}">${esc(b.name)}</a>`).join("")}<a href="bulk-orders.html">Bulk orders</a></div>
+        <div><h4>Help</h4><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a><a href="about.html">About us</a></div>
+        <div><h4>Contact</h4><a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>${esc(S.address)}</span><br><span>${esc(S.hours)}</span></div>
       </div>
-      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>Delivery all over Pakistan</span></div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>Care you can trust · Delivery all over Pakistan</span></div>
     </div></footer>
-    <a class="fab" href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_SVG}</a>`;
+    <a class="fab" href="${wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_SVG}</a>`;
   }
 
   /* ---------- product card ---------- */
   function card(p) {
     const b = brandOf(p.brand) || { name: "" };
+    const c = catOf(p.category) || { name: "" };
     const url = `product.html?id=${encodeURIComponent(p.id)}`;
+    const multi = p.sizes && p.sizes.length > 1;
     return `<div class="card">
       <a class="pimg-link" href="${url}" aria-label="${esc(p.name)}">${pimg(p)}</a>
-      <a class="bn" href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a>
-      <h3><a href="${url}">${esc(p.name)}</a></h3>
-      ${priceHTML(p)}
-      ${p.sizes && p.sizes.length > 1 ? `<a class="add" style="text-align:center;text-decoration:none" href="${url}">Choose size</a>`
-        : `<button class="add" data-add="${esc(p.id)}">Add to cart</button>`}
+      <div class="cbody">
+        <a class="bn" href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a>
+        <h3><a href="${url}">${esc(p.name)}</a></h3>
+        <span class="meta">${esc(c.name)}${multi ? ` · ${p.sizes.length} sizes` : ""}</span>
+        <div class="cfoot">${priceHTML(p)}
+          ${multi ? `<a class="add" href="${url}">Choose size</a>` : `<button class="add" data-add="${esc(p.id)}">Add to cart</button>`}</div>
+      </div>
     </div>`;
   }
   const grid = list => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p class="empty">No products found.</p>`;
@@ -116,21 +142,23 @@
   });
 
   const TRUST = `<div class="trust"><div class="wrap g">
-    <div>${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 28)}<h3>Delivery across Pakistan</h3><p>We ship to every city. Order online or visit our store.</p></div>
-    <div>${svg('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v8M8 12h8"/>', 28)}<h3>Hospital-grade quality</h3><p>Fabrics chosen for repeated hot washing and patient comfort.</p></div>
-    <div>${svg('<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>', 28)}<h3>Bulk &amp; hospital orders</h3><p>Special pricing and custom sizes for large orders.</p></div>
-    <div>${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 28)}<h3>Easy WhatsApp ordering</h3><p>Add products to your cart and send your order to us in one tap.</p></div>
+    <div><span class="ti">${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 26)}</span><h3>Delivery across Pakistan</h3><p>We ship to every city. Order online or visit our store.</p></div>
+    <div><span class="ti">${svg('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v8M8 12h8"/>', 26)}</span><h3>Hospital-grade quality</h3><p>Fabrics chosen for repeated hot washing and patient comfort.</p></div>
+    <div><span class="ti">${svg('<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>', 26)}</span><h3>Bulk &amp; hospital orders</h3><p>Special pricing and custom sizes for large orders.</p></div>
+    <div><span class="ti">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 26)}</span><h3>Easy WhatsApp ordering</h3><p>Add products to your cart and send your order to us in one tap.</p></div>
   </div></div>`;
-  const BULK_CTA = `<section><div class="wrap"><div class="cta"><div><h2>Buying for a hospital or clinic?</h2><p>Send us your list of products and quantities. We'll reply with bulk prices and delivery time.</p></div><a class="btn white" href="bulk-orders.html">Request a bulk quote</a></div></div></section>`;
+  const BULK_CTA = `<section><div class="wrap"><div class="cta"><div><span class="eyebrow" style="color:#A9CBF2">For hospitals &amp; clinics</span><h2 style="margin-top:8px">Buying for a hospital or clinic?</h2><p>Send us your list of products and quantities. We'll reply with bulk prices and delivery time.</p></div><a class="btn white" href="bulk-orders.html">Request a bulk quote</a></div></div></section>`;
+
+  const btile = (b, withAbout) => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}${withAbout ? "" : ""}<div class="bt"><span><b>${esc(b.name)}</b><small>${PRODUCTS.filter(p => p.brand === b.id).length} products</small></span><span class="go">${ARROW}</span></div>${withAbout ? `<p>${esc(b.about)}</p>` : ""}</a>`;
 
   /* ---------- pages ---------- */
   const pages = {
     home() {
-      $("#brandTiles").innerHTML = BRANDS.map(b => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}<b>${esc(b.name)}</b><span>Shop ${PRODUCTS.filter(p => p.brand === b.id).length} products →</span></a>`).join("");
+      $("#brandTiles").innerHTML = BRANDS.map(b => btile(b, false)).join("");
       $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("");
       $("#brandSections").innerHTML = BRANDS.map((b, i) => {
         const list = PRODUCTS.filter(p => p.brand === b.id).slice(0, 4);
-        return `<section class="${i % 2 ? "" : "alt"}"><div class="wrap"><div class="shead"><div><h2>${esc(b.name)}</h2><p>${esc(b.about)}</p></div><a href="brand.html?id=${b.id}">View all ${esc(b.name)} →</a></div>${grid(list)}</div></section>`;
+        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">Brand</span><h2>${esc(b.name)}</h2><p>${esc(b.about)}</p></div><a class="link-arrow" href="brand.html?id=${b.id}">View all ${esc(b.name)} ${ARROW}</a></div>${grid(list)}</div></section>`;
       }).join("") + TRUST + BULK_CTA;
     },
 
@@ -168,7 +196,7 @@
     },
 
     brands() {
-      $("#brandList").innerHTML = BRANDS.map(b => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}<b>${esc(b.name)}</b><p style="margin:0;color:var(--muted);font-size:14px">${esc(b.about)}</p><span>Shop ${PRODUCTS.filter(p => p.brand === b.id).length} products →</span></a>`).join("");
+      $("#brandList").innerHTML = BRANDS.map(b => btile(b, true)).join("");
     },
 
     brand() {
