@@ -1,30 +1,48 @@
 /* =====================================================================
    ADVIC MEDICARE – STORE SETTINGS
    This is the only file you need to edit to change store details,
-   brands and products. Save, push to GitHub, and Vercel updates the site.
+   categories, brands and products. Save, push to GitHub, and Vercel
+   updates the live site.
    ===================================================================== */
 
 window.STORE = {
   name: "Advic Medicare",
   tagline: "Care you can trust",
-  whatsapp: "923000000000",            // WhatsApp number with country code, no + or spaces (e.g. 923001234567)
-  phone: "+92 300 0000000",            // number shown on the site
-  email: "info@advicmedicare.com",     // [CHANGE] your email
-  address: "[Your shop address], [City], Pakistan",
-  hours: "Mon – Sat, 10:00 am – 7:00 pm",
+  whatsapp: "923066257846",            // WhatsApp number with country code, no + or spaces
+  phone: "0306-6257846",               // number shown on the site
+  email: "",                           // add your email here to show it on the site, e.g. "info@advicmedicare.com"
+  address: "House No. 804, Qazi Street, New Afzal Town, Scheme 3, Rawalpindi",
+  hours: "",                           // optional, e.g. "Mon – Sat, 10:00 am – 7:00 pm"
   currency: "Rs",
-  announcement: "Delivery all over Pakistan · Order online or visit our store",
+  announcement: "Delivery all over Pakistan · All items can be made in customized sizes",
+  customNote: "All items can be manufactured in customized sizes.",
   social: { facebook: "", instagram: "", tiktok: "" }   // paste full links, leave "" to hide
 };
 
-/* ---------- CATEGORIES ---------- */
+/* ---------- CATEGORIES (in the order they appear) ----------
+   icon: sheet | gown | surg | scrub | coat | drape | towel | blanket | pillow | eye | kit | curtain */
 window.CATEGORIES = [
-  { id: "bedsheets", name: "Bedsheets", icon: "sheet" },
-  { id: "patient-gowns", name: "Patient Gowns", icon: "gown" },
-  { id: "surgical-gowns", name: "Surgical Gowns", icon: "surg" },
-  { id: "scrubs-uniforms", name: "Scrubs & Uniforms", icon: "scrub" },
-  { id: "drapes-ot-linen", name: "Drapes & OT Linen", icon: "drape" },
-  { id: "towels-blankets", name: "Towels, Blankets & Pillows", icon: "blanket" }
+  { id: "disposable-gowns", name: "Disposable Gowns", icon: "surg" },
+  { id: "reusable-gowns", name: "Reusable Gowns", icon: "gown" },
+  { id: "disposable-bedsheets", name: "Disposable Bedsheets", icon: "sheet" },
+  { id: "reusable-bedsheets", name: "Reusable Bedsheets", icon: "pillow" },
+  { id: "drape-sheets-non-woven", name: "Drape Sheets & Towels – Non Woven", icon: "drape" },
+  { id: "drape-sheets-absorbent", name: "Drape Sheets & OT Towels – Absorbent", icon: "towel" },
+  { id: "drape-sheets-reusable", name: "Drape Sheets & OT Towels – Reusable", icon: "blanket" },
+  { id: "eye-drapes", name: "Eye Drapes", icon: "eye" },
+  { id: "surgical-drape-sheets", name: "Surgical Drape Sheets", icon: "drape" },
+  { id: "surgical-drape-packs", name: "Surgical Drape Packs & Kits", icon: "kit" },
+  { id: "hospital-dresses-blankets", name: "Hospital Dresses & Blankets", icon: "scrub" }
+];
+
+/* ---------- HOME PAGE PRODUCT SECTIONS ----------
+   Each section shows up to 4 products from the listed categories. */
+window.HOME_SECTIONS = [
+  { title: "Surgical & Patient Gowns", eyebrow: "Gowns", about: "Disposable gowns from 20 to 70 GSM, and reusable surgeon gowns in PC, cotton and Zeen fabric.", categories: ["disposable-gowns", "reusable-gowns"], link: "shop.html?category=disposable-gowns" },
+  { title: "Hospital Bedsheets", eyebrow: "Bedsheets", about: "Disposable bedsheets with pillow cover, and reusable bedsheets in blue and white.", categories: ["disposable-bedsheets", "reusable-bedsheets"], link: "shop.html?category=disposable-bedsheets" },
+  { title: "Drape Sheets & OT Towels", eyebrow: "Drapes & towels", about: "Non-woven, absorbent and reusable Zeen drape sheets in four standard sizes.", categories: ["drape-sheets-non-woven", "drape-sheets-absorbent", "drape-sheets-reusable", "eye-drapes"], link: "shop.html?category=drape-sheets-non-woven" },
+  { title: "Surgical Drapes, Packs & Kits", eyebrow: "Operation theatre", about: "Procedure drapes and complete drape packs for C-section, orthopedic, ophthalmic, spinal and more.", categories: ["surgical-drape-sheets", "surgical-drape-packs"], link: "shop.html?category=surgical-drape-packs" },
+  { title: "Hospital Dresses & Blankets", eyebrow: "Staff & patients", about: "Doctor scrubs, lab coats, staff and patient dresses, hospital blankets and curtains.", categories: ["hospital-dresses-blankets"], link: "shop.html?category=hospital-dresses-blankets" }
 ];
 
 /* ---------- BRANDS ----------
@@ -32,69 +50,140 @@ window.CATEGORIES = [
    color: the colour used for this brand's banner on its page          */
 window.BRANDS = [
   { id: "am-surgical", name: "AM Surgical", logo: "assets/img/logo-mark.jpg", color: "#002E70",
-    about: "Our own label: hospital linen and theatre wear made for daily hospital use." },
-  { id: "brand-2", name: "Brand 2", logo: null, color: "#0B4FB3",
-    about: "[Write one or two lines about this brand.]" },
-  { id: "brand-3", name: "Brand 3", logo: null, color: "#1E6FD9",
-    about: "[Write one or two lines about this brand.]" }
+    about: "Disposable and reusable surgical gowns, drapes, bedsheets and hospital linen by Advic Medicare. All items can be made in customized sizes." }
 ];
 
 /* ---------- PRODUCTS ----------
    id:        short unique name used in the link (letters, numbers, dashes)
    price:     number in Rupees, e.g. 1450. Use null to show "Ask for price".
    oldPrice:  optional crossed-out price for a sale
-   images:    list of image paths, e.g. ["assets/img/products/bedsheet-1.jpg"]. Empty = icon.
-   sizes:     options the customer picks from (empty list = no choice)
-   tag:       optional label on the card, e.g. "Best seller", "New"          */
+   options:   choices the customer picks, e.g. [{ name: "Colour", values: ["Blue", "White"] }]
+   images:    list of image paths, e.g. ["assets/img/products/gown-1.jpg"]. Empty = icon.
+   tag:       optional label on the card, e.g. "Best seller", "New"
+   icon:      optional icon name (see CATEGORIES) when no photo is added          */
+const B = "am-surgical";
+const SIZES_STD = ["75×90 cm", "100×100 cm", "100×150 cm", "150×250 cm"];
+const CUSTOM = "Customized sizes available";
+
 window.PRODUCTS = [
-  { id: "am-hospital-bedsheet", name: "Hospital Bedsheet", brand: "am-surgical", category: "bedsheets",
-    price: null, sizes: ["Single", "Double", "ICU bed"], tag: "Best seller", images: [],
-    description: "Durable hospital bedsheet for wards and private rooms. Made to stay soft through repeated hot washing.",
-    features: ["Hospital-grade fabric", "Hemmed edges", "Available in standard and custom sizes", "Bulk pricing available"] },
-  { id: "am-patient-gown", name: "Patient Gown", brand: "am-surgical", category: "patient-gowns",
-    price: null, sizes: ["S", "M", "L", "XL", "XXL"], tag: "", images: [],
-    description: "Comfortable, easy-open patient gown with back ties for examinations and ward stays.",
-    features: ["Soft breathable fabric", "Back tie closure", "Easy to wash", "Adult sizes"] },
-  { id: "am-surgical-gown", name: "Surgical Gown", brand: "am-surgical", category: "surgical-gowns",
-    price: null, sizes: ["M", "L", "XL"], tag: "", images: [],
-    description: "Theatre gown for surgeons and OT staff, with full-length sleeves and cuffs.",
-    features: ["Full sleeves with cuffs", "Wrap-around back", "Reusable", "Bulk orders welcome"] },
-  { id: "am-scrub-suit", name: "Scrub Suit", brand: "am-surgical", category: "scrubs-uniforms",
-    price: null, sizes: ["S", "M", "L", "XL", "XXL"], tag: "New", images: [],
-    description: "Two-piece scrub suit (top and trousers) for doctors, nurses and staff.",
-    features: ["V-neck top", "Drawstring trousers", "Pockets", "Logo embroidery on bulk orders"] },
+  /* 1. GOWNS – DISPOSABLE */
+  { id: "disposable-gown", name: "Disposable Gown", brand: B, category: "disposable-gowns", price: null, tag: "Popular", icon: "surg",
+    options: [{ name: "GSM", values: ["20 GSM", "30 GSM", "40 GSM"] }],
+    description: "Single-use disposable gown, available in 20, 30 and 40 GSM.",
+    features: ["20 / 30 / 40 GSM", "Single use", CUSTOM, "Bulk supply for hospitals"] },
+  { id: "disposable-surgical-gown", name: "Disposable Surgical Gown", brand: B, category: "disposable-gowns", price: null, icon: "surg",
+    options: [{ name: "GSM", values: ["40 GSM", "50 GSM"] }],
+    description: "Disposable surgical gown for operation theatres, available in 40 and 50 GSM.",
+    features: ["40 / 50 GSM", "Single use", CUSTOM] },
+  { id: "reinforced-surgical-gown", name: "Reinforced Surgical Gown", brand: B, category: "disposable-gowns", price: null, icon: "surg",
+    options: [{ name: "GSM", values: ["70 GSM"] }],
+    description: "Heavier 70 GSM reinforced disposable gown for longer and more demanding procedures.",
+    features: ["70 GSM", "Reinforced", "Single use", CUSTOM] },
 
-  { id: "b2-fitted-bedsheet", name: "Fitted Bedsheet", brand: "brand-2", category: "bedsheets",
-    price: null, sizes: ["Single", "Double"], tag: "", images: [],
-    description: "Elastic fitted sheet that stays in place on hospital and clinic beds.",
-    features: ["Elastic corners", "Easy to change", "Machine washable"] },
-  { id: "b2-pillow-cover", name: "Pillow Cover", brand: "brand-2", category: "towels-blankets",
-    price: null, sizes: ["Standard"], tag: "", images: [],
-    description: "Hospital pillow cover for wards and private rooms.",
-    features: ["Envelope closure", "Soft fabric", "Machine washable"] },
-  { id: "b2-hospital-blanket", name: "Hospital Blanket", brand: "brand-2", category: "towels-blankets",
-    price: null, sizes: ["Single", "Double"], tag: "", images: [],
-    description: "Warm, lightweight blanket suitable for wards and patient rooms.",
-    features: ["Lightweight and warm", "Durable edges", "Machine washable"] },
-  { id: "b2-bath-towel", name: "Bath Towel", brand: "brand-2", category: "towels-blankets",
-    price: null, sizes: ["Medium", "Large"], tag: "", images: [],
-    description: "Absorbent cotton towel for hospitals, clinics and home care.",
-    features: ["Absorbent", "Quick drying", "Durable"] },
+  /* 2. GOWNS – REUSABLE */
+  { id: "surgeon-gown-pc", name: "Surgeon Gown – PC Fabric", brand: B, category: "reusable-gowns", price: null, icon: "gown",
+    options: [{ name: "Colour", values: ["Green", "Blue"] }],
+    description: "Reusable surgeon gown in PC (polyester-cotton) fabric. Available in green and blue.",
+    features: ["PC fabric", "Green or blue", "Reusable and washable", CUSTOM] },
+  { id: "surgeon-gown-cotton", name: "Surgeon Gown – Cotton Fabric", brand: B, category: "reusable-gowns", price: null, icon: "gown",
+    options: [{ name: "Colour", values: ["Green", "Blue"] }],
+    description: "Reusable surgeon gown in cotton fabric. Available in green and blue.",
+    features: ["Cotton fabric", "Green or blue", "Reusable and washable", CUSTOM] },
+  { id: "surgeon-gown-zeen", name: "Surgeon Gown – Zeen Fabric", brand: B, category: "reusable-gowns", price: null, icon: "gown",
+    options: [{ name: "Colour", values: ["Green", "Blue"] }],
+    description: "Reusable surgeon gown in Zeen fabric. Available in green and blue.",
+    features: ["Zeen fabric", "Green or blue", "Reusable and washable", CUSTOM] },
 
-  { id: "b3-ot-drape", name: "OT Drape", brand: "brand-3", category: "drapes-ot-linen",
-    price: null, sizes: ["Small", "Medium", "Large"], tag: "", images: [],
-    description: "Surgical drape for operating theatres and procedure rooms.",
-    features: ["Available with or without hole", "Reusable", "Multiple sizes"] },
-  { id: "b3-lab-coat", name: "Lab Coat", brand: "brand-3", category: "scrubs-uniforms",
-    price: null, sizes: ["S", "M", "L", "XL"], tag: "", images: [],
-    description: "Classic white lab coat for doctors, students and lab staff.",
-    features: ["Front buttons", "Three pockets", "Name embroidery available"] },
-  { id: "b3-instrument-wrap", name: "Instrument Wrap", brand: "brand-3", category: "drapes-ot-linen",
-    price: null, sizes: ["Medium", "Large"], tag: "", images: [],
-    description: "Wrap for surgical instruments and sets.",
-    features: ["Double layer", "Reusable", "Multiple sizes"] },
-  { id: "b3-children-patient-gown", name: "Children's Patient Gown", brand: "brand-3", category: "patient-gowns",
-    price: null, sizes: ["2–4 yrs", "5–8 yrs", "9–12 yrs"], tag: "", images: [],
-    description: "Soft, easy-open patient gown in children's sizes.",
-    features: ["Gentle fabric", "Easy tie closure", "Children's sizes"] }
+  /* 3. BEDSHEETS – DISPOSABLE (with pillow cover) */
+  { id: "disposable-bedsheet", name: "Disposable Bedsheet with Pillow Cover", brand: B, category: "disposable-bedsheets", price: null, tag: "Popular", icon: "sheet",
+    options: [{ name: "GSM", values: ["30 GSM", "40 GSM", "50 GSM"] }, { name: "Colour", values: ["Blue", "White"] }],
+    description: "Disposable bedsheet supplied with a pillow cover. Available in 30, 40 and 50 GSM, in blue or white.",
+    features: ["Comes with pillow cover", "30 / 40 / 50 GSM", "Blue or white", CUSTOM] },
+
+  /* 4. BEDSHEETS – REUSABLE */
+  { id: "bedsheet-pc", name: "Bedsheet – PC Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
+    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    description: "Reusable hospital bedsheet in PC fabric (polyester and cotton mix). Available in blue and white.",
+    features: ["PC fabric (polyester + cotton mix)", "Blue or white", "Reusable and washable", CUSTOM] },
+  { id: "bedsheet-cotton", name: "Bedsheet – Cotton Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
+    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    description: "Reusable hospital bedsheet in cotton fabric. Available in blue and white.",
+    features: ["Cotton fabric", "Blue or white", "Reusable and washable", CUSTOM] },
+  { id: "bedsheet-zeen", name: "Bedsheet – Zeen Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
+    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    description: "Reusable hospital bedsheet in Zeen fabric. Available in blue and white.",
+    features: ["Zeen fabric", "Blue or white", "Reusable and washable", CUSTOM] },
+
+  /* 5. DRAPE SHEET / TOWEL – DISPOSABLE (Non Woven) */
+  { id: "drape-sheet-non-woven", name: "Disposable Drape Sheet / Towel – Non Woven", brand: B, category: "drape-sheets-non-woven", price: null, icon: "drape",
+    options: [{ name: "Size", values: SIZES_STD }, { name: "Colour", values: ["Medical Blue"] }],
+    description: "Disposable non-woven drape sheet / towel in medical blue. Four standard sizes from 75×90 cm to 150×250 cm.",
+    features: ["Non-woven, disposable", "Medical blue", "75×90, 100×100, 100×150, 150×250 cm", CUSTOM] },
+
+  /* 6. DRAPE SHEET / OT TOWEL – DISPOSABLE (Absorbent) */
+  { id: "drape-sheet-absorbent", name: "Disposable Drape Sheet / OT Towel – Absorbent", brand: B, category: "drape-sheets-absorbent", price: null, icon: "towel",
+    options: [{ name: "Size", values: SIZES_STD }, { name: "Colour", values: ["Medical Blue"] }],
+    description: "Disposable absorbent drape sheet / OT towel in medical blue. Four standard sizes from 75×90 cm to 150×250 cm.",
+    features: ["Absorbent, disposable", "Medical blue", "75×90, 100×100, 100×150, 150×250 cm", CUSTOM] },
+
+  /* 7. DRAPE SHEET / OT TOWEL – REUSABLE (Zeen) */
+  { id: "ot-towel-zeen", name: "OT Towel / Drape Sheet – Reusable Zeen", brand: B, category: "drape-sheets-reusable", price: null, icon: "towel",
+    options: [{ name: "Size", values: SIZES_STD }, { name: "Colour", values: ["Green", "Blue"] }],
+    description: "Reusable OT towel / drape sheet in Zeen fabric. Green or blue, in four standard sizes.",
+    features: ["Zeen fabric, reusable", "Green or blue", "75×90, 100×100, 100×150, 150×250 cm", CUSTOM] },
+
+  /* 8. EYE DRAPE */
+  { id: "eye-drape-disposable", name: "Eye Drape – Disposable", brand: B, category: "eye-drapes", price: null, icon: "eye",
+    options: [{ name: "Size", values: ["60×60 cm", "75×90 cm", "100×100 cm", "100×150 cm"] }],
+    description: "Disposable eye drape for ophthalmic procedures, in four sizes.",
+    features: ["Disposable", "60×60, 75×90, 100×100, 100×150 cm", CUSTOM] },
+  { id: "eye-drape-reusable", name: "Eye Drape – Reusable", brand: B, category: "eye-drapes", price: null, icon: "eye",
+    options: [],
+    description: "Reusable eye drape in green cotton fabric.",
+    features: ["Green cotton fabric", "Reusable and washable", CUSTOM] },
+
+  /* 9. SURGICAL DRAPE SHEETS (also available in reusable hospital linen fabric) */
+  ...[
+    ["c-section-drape", "C-Section Drape", "200×300 cm", "70 GSM absorbent"],
+    ["pcnl-drape", "PCNL Drape", "200×300 cm", "Absorbent"],
+    ["perine-drape", "Perine Drape", "200×300 cm", "Absorbent"],
+    ["laparotomy-drape", "Laparotomy Drape", "200×300 cm", "Absorbent"],
+    ["turp-drape", "TURP Drape", "200×300 cm", "Absorbent"],
+    ["u-drape", "U-Drape", "180×250 cm", "Absorbent"],
+    ["aperture-drape", "Aperture Drape", "100×150 cm", "Absorbent"],
+    ["hole-drape", "Hole Drape", "150×200 cm", "Absorbent"]
+  ].map(([id, name, size, mat]) => ({
+    id, name, brand: B, category: "surgical-drape-sheets", price: null, icon: "drape",
+    options: [{ name: "Type", values: ["Disposable (absorbent)", "Reusable hospital linen fabric"] }],
+    description: `${name}, ${size}, ${mat.toLowerCase()}. Also available in reusable hospital linen fabric.`,
+    features: [`Size: ${size}`, mat, "Also in reusable hospital linen fabric", CUSTOM]
+  })),
+
+  /* 10. SURGICAL DRAPE PACKS / KITS */
+  ...[
+    "C-Section", "Normal Delivery", "Orthopedic", "Angiography", "PCNL", "General Surgery", "Laparotomy", "TURP",
+    "Angioplasty", "Arthroscopy", "Under Buttock Drape", "Eye Surgery (Ophthalmic)", "Craniotomy", "Spinal", "Universal"
+  ].map(proc => ({
+    id: proc.toLowerCase().replace(/\(.*?\)/g, "").trim().replace(/[^a-z0-9]+/g, "-") + "-drape-pack",
+    name: `${proc} Drape Pack / Kit`, brand: B, category: "surgical-drape-packs", price: null, icon: "kit",
+    tag: proc === "C-Section" || proc === "Universal" ? "Popular" : "",
+    options: [],
+    description: `${proc} surgical drape pack / kit. Contact us for the full pack contents, or ask for a custom kit.`,
+    features: [`For ${proc}`, "Ready-to-use pack", "Custom kits on request", CUSTOM]
+  })),
+
+  /* 11. HOSPITAL DRESSES & BLANKETS */
+  { id: "doctor-scrubs", name: "Doctor Scrubs", brand: B, category: "hospital-dresses-blankets", price: null, icon: "scrub", options: [],
+    description: "Scrub suits for doctors and theatre staff.", features: ["For doctors and OT staff", CUSTOM, "Bulk orders welcome"] },
+  { id: "lab-coat", name: "Lab Coat", brand: B, category: "hospital-dresses-blankets", price: null, icon: "coat", options: [],
+    description: "Lab coats for doctors, lab staff and students.", features: ["For doctors and lab staff", CUSTOM, "Bulk orders welcome"] },
+  { id: "staff-dress", name: "Staff Dress", brand: B, category: "hospital-dresses-blankets", price: null, icon: "scrub", options: [],
+    description: "Uniform dresses for hospital and clinic staff.", features: ["Hospital and clinic staff", CUSTOM, "Bulk orders welcome"] },
+  { id: "patient-dress", name: "Patient Dress", brand: B, category: "hospital-dresses-blankets", price: null, icon: "gown", options: [],
+    description: "Patient dresses for wards and private rooms.", features: ["For wards and rooms", CUSTOM, "Bulk orders welcome"] },
+  { id: "hospital-blanket", name: "Hospital Blanket", brand: B, category: "hospital-dresses-blankets", price: null, icon: "blanket",
+    options: [{ name: "Colour", values: ["Red", "Blue", "Grey"] }],
+    description: "Hospital blankets in red, blue and grey.", features: ["Red, blue or grey", CUSTOM, "Bulk orders welcome"] },
+  { id: "hospital-curtains", name: "Hospital Curtains", brand: B, category: "hospital-dresses-blankets", price: null, icon: "curtain", options: [],
+    description: "Curtains for hospital wards, rooms and examination areas.", features: ["Wards, rooms and exam areas", "Made to your size", "Bulk orders welcome"] }
 ];

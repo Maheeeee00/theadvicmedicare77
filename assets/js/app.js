@@ -27,8 +27,13 @@
     blanket: `<svg viewBox="0 0 48 48" ${st}><path d="M8 10h32v22H8z"/><path d="M8 32c0 4 4 6 8 6h24V28M8 16h32M8 22h32"/></svg>`,
     towel: `<svg viewBox="0 0 48 48" ${st}><path d="M10 8h28v32H10z"/><path d="M10 32h28M10 35h28M18 8v24"/></svg>`
   };
+  ICON.eye = `<svg viewBox="0 0 48 48" ${st}><rect x="6" y="10" width="36" height="28" rx="3"/><path d="M14 24c3-4 6.5-6 10-6s7 2 10 6c-3 4-6.5 6-10 6s-7-2-10-6z"/><circle cx="24" cy="24" r="2.5"/></svg>`;
+  ICON.kit = `<svg viewBox="0 0 48 48" ${st}><rect x="6" y="14" width="36" height="26" rx="3"/><path d="M17 14v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M24 21v12M18 27h12"/></svg>`;
+  ICON.curtain = `<svg viewBox="0 0 48 48" ${st}><path d="M6 8h36M10 8v32M38 8v32"/><path d="M10 8c4 8 4 24 10 32M38 8c-4 8-4 24-10 32"/></svg>`;
+  const optsOf = p => p.options && p.options.length ? p.options : (p.sizes && p.sizes.length ? [{ name: "Size", values: p.sizes }] : []);
+  const defaultChoice = p => optsOf(p).map(o => o.values.length ? o.values[0] : "").filter(Boolean).join(", ");
   const NAME_ICON = [["lab coat", "coat"], ["pillow", "pillow"], ["towel", "towel"], ["blanket", "blanket"], ["wrap", "drape"]];
-  const iconFor = p => { const n = p.name.toLowerCase(); const m = NAME_ICON.find(([k]) => n.includes(k)); return ICON[m ? m[1] : (catOf(p.category)?.icon || "sheet")]; };
+  const iconFor = p => { if (p.icon && ICON[p.icon]) return ICON[p.icon]; const n = p.name.toLowerCase(); const m = NAME_ICON.find(([k]) => n.includes(k)); return ICON[m ? m[1] : (catOf(p.category)?.icon || "sheet")]; };
   const pimg = (p, i = 0) => `<div class="pimg">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}${p.images && p.images[i] ? `<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">` : iconFor(p)}</div>`;
   const svg = (d, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const WA_SVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>`;
@@ -107,9 +112,9 @@
         <div><h4>Shop</h4><a href="shop.html">All products</a>${CATS.map(c => `<a href="shop.html?category=${c.id}">${esc(c.name)}</a>`).join("")}</div>
         <div><h4>Brands</h4>${BRANDS.map(b => `<a href="brand.html?id=${b.id}">${esc(b.name)}</a>`).join("")}<a href="bulk-orders.html">Bulk orders</a></div>
         <div><h4>Help</h4><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a><a href="about.html">About us</a></div>
-        <div><h4>Contact</h4><a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>${esc(S.address)}</span><br><span>${esc(S.hours)}</span></div>
+        <div><h4>Contact</h4><a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a>${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>` : ""}<span>${esc(S.address)}</span>${S.hours ? `<br><span>${esc(S.hours)}</span>` : ""}</div>
       </div>
-      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>Care you can trust · Delivery all over Pakistan</span></div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>${esc(S.customNote || "Care you can trust")}</span></div>
     </div></footer>
     <a class="fab" href="${wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_SVG}</a>`;
   }
@@ -119,15 +124,16 @@
     const b = brandOf(p.brand) || { name: "" };
     const c = catOf(p.category) || { name: "" };
     const url = `product.html?id=${encodeURIComponent(p.id)}`;
-    const multi = p.sizes && p.sizes.length > 1;
+    const opts = optsOf(p); const multi = opts.some(o => o.values.length > 1);
+    const first = opts.find(o => o.values.length > 1);
     return `<div class="card">
       <a class="pimg-link" href="${url}" aria-label="${esc(p.name)}">${pimg(p)}</a>
       <div class="cbody">
         <a class="bn" href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a>
         <h3><a href="${url}">${esc(p.name)}</a></h3>
-        <span class="meta">${esc(c.name)}${multi ? ` · ${p.sizes.length} sizes` : ""}</span>
+        <span class="meta">${first ? esc(first.values.join(" · ")) : esc(c.name)}</span>
         <div class="cfoot">${priceHTML(p)}
-          ${multi ? `<a class="add" href="${url}">Choose size</a>` : `<button class="add" data-add="${esc(p.id)}">Add to cart</button>`}</div>
+          ${multi ? `<a class="add" href="${url}">Choose options</a>` : `<button class="add" data-add="${esc(p.id)}">Add to cart</button>`}</div>
       </div>
     </div>`;
   }
@@ -136,7 +142,7 @@
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-add]"); if (!t) return;
     const p = productOf(t.dataset.add); if (!p) return;
-    Cart.add(p.id, (p.sizes && p.sizes[0]) || "", 1);
+    Cart.add(p.id, defaultChoice(p), 1);
     toast(`Added: ${esc(p.name)} <a href="cart.html">View cart</a>`);
     t.classList.add("done"); t.textContent = "Added ✓"; setTimeout(() => { t.classList.remove("done"); t.textContent = "Add to cart"; }, 1200);
   });
@@ -154,20 +160,22 @@
   /* ---------- pages ---------- */
   const pages = {
     home() {
-      $("#brandTiles").innerHTML = BRANDS.map(b => btile(b, false)).join("");
+      const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
       $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("");
-      $("#brandSections").innerHTML = BRANDS.map((b, i) => {
-        const list = PRODUCTS.filter(p => p.brand === b.id).slice(0, 4);
-        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">Brand</span><h2>${esc(b.name)}</h2><p>${esc(b.about)}</p></div><a class="link-arrow" href="brand.html?id=${b.id}">View all ${esc(b.name)} ${ARROW}</a></div>${grid(list)}</div></section>`;
+      const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));
+      $("#brandSections").innerHTML = secs.map((s, i) => {
+        const list = PRODUCTS.filter(p => s.brand ? p.brand === s.brand : s.categories.includes(p.category)).slice(0, 4);
+        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">${esc(s.eyebrow || "")}</span><h2>${esc(s.title)}</h2><p>${esc(s.about || "")}</p></div><a class="link-arrow" href="${esc(s.link)}">View all ${ARROW}</a></div>${grid(list)}</div></section>`;
       }).join("") + TRUST + BULK_CTA;
     },
 
     shop() {
       const state = { q: params.get("q") || "", brands: new Set(params.getAll("brand")), cat: params.get("category") || "", sort: params.get("sort") || "featured" };
-      $("#filters").innerHTML = `
-        <div><h3>Brand</h3>${BRANDS.map(b => `<label><input type="checkbox" name="brand" value="${b.id}"${state.brands.has(b.id) ? " checked" : ""}>${esc(b.name)}</label>`).join("")}</div>
+      $("#filters").innerHTML = `<details id="fdet" open><summary>Filters</summary><div class="fin">
+        ${BRANDS.length < 2 ? "" : `<div><h3>Brand</h3>`}${BRANDS.length < 2 ? "" : BRANDS.map(b => `<label><input type="checkbox" name="brand" value="${b.id}"${state.brands.has(b.id) ? " checked" : ""}>${esc(b.name)}</label>`).join("") + "</div>"}
         <div><h3>Category</h3><label><input type="radio" name="category" value=""${!state.cat ? " checked" : ""}>All categories</label>${CATS.map(c => `<label><input type="radio" name="category" value="${c.id}"${state.cat === c.id ? " checked" : ""}>${esc(c.name)}</label>`).join("")}</div>
-        <a class="btn ghost sm" href="shop.html">Clear filters</a>`;
+        <a class="btn ghost sm" href="shop.html">Clear filters</a></div></details>`;
+      if (innerWidth < 760) $("#fdet").open = false;
       $("#sort").value = state.sort;
       const draw = () => {
         const q = state.q.trim().toLowerCase();
@@ -219,7 +227,8 @@
       if (!p) { root.innerHTML = `<div class="pagehead"><h1>Product not found</h1><p><a href="shop.html">Back to the shop</a></p></div>`; return; }
       const b = brandOf(p.brand) || {}; const c = catOf(p.category) || {};
       document.title = `${p.name} – ${b.name} | ${S.name}`;
-      let size = (p.sizes && p.sizes[0]) || "", img = 0;
+      const opts = optsOf(p); const sel = opts.map(o => o.values[0] || ""); let img = 0;
+      const choice = () => opts.map((o, i) => o.values.length ? sel[i] : "").filter(Boolean).join(", ");
       root.innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a> / <a href="shop.html?category=${esc(p.category)}">${esc(c.name)}</a> / ${esc(p.name)}</div>
       <div class="pd">
         <div class="gallery"><div id="mainImg">${pimg(p, 0)}</div>
@@ -229,7 +238,8 @@
           <h1>${esc(p.name)}</h1>
           ${priceHTML(p)}
           <p>${esc(p.description)}</p>
-          ${p.sizes && p.sizes.length ? `<div><b style="display:block;margin-bottom:8px;font-size:14px">Size: <span id="sizeLbl">${esc(size)}</span></b><div class="opts" id="sizes">${p.sizes.map((s, i) => `<button class="opt${i ? "" : " on"}" data-size="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
+          ${opts.map((o, gi) => o.values.length ? `<div><b style="display:block;margin-bottom:8px;font-size:14px">${esc(o.name)}: <span data-lbl="${gi}">${esc(sel[gi])}</span></b><div class="opts" data-group="${gi}">${o.values.map((v, i) => `<button class="opt${i ? "" : " on"}" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>` : "").join("")}
+          ${S.customNote ? `<div class="note">${svg('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>', 20)}<span>${esc(S.customNote)}</span></div>` : ""}
           <div><b style="display:block;margin-bottom:8px;font-size:14px">Quantity</b><div class="qty"><button id="qm" aria-label="Less">−</button><input id="qv" type="number" min="1" value="1" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
           <div class="buyrow"><button class="btn" id="addBtn">Add to cart</button><a class="btn wa" id="askBtn" target="_blank" rel="noopener">${p.price == null ? "Ask price on WhatsApp" : "Order on WhatsApp"}</a></div>
           ${p.features && p.features.length ? `<ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
@@ -237,15 +247,15 @@
         </div>
       </div>`;
       const qty = () => Math.max(1, parseInt($("#qv").value, 10) || 1);
-      const ask = () => $("#askBtn").href = waLink(`Assalam o Alaikum ${S.name}, I'm interested in:\n${qty()} x ${p.name} (${b.name})${size ? " – size " + size : ""}\nLink: ${location.href}`);
+      const ask = () => $("#askBtn").href = waLink(`Assalam o Alaikum ${S.name}, I'm interested in:\n${qty()} x ${p.name} (${b.name})${choice() ? " – " + choice() : ""}\nLink: ${location.href}`);
       ask();
       $("#qm").onclick = () => { $("#qv").value = Math.max(1, qty() - 1); ask(); };
       $("#qp").onclick = () => { $("#qv").value = qty() + 1; ask(); };
       $("#qv").oninput = ask;
-      const sz = $("#sizes"); if (sz) sz.onclick = e => { const t = e.target.closest("[data-size]"); if (!t) return; size = t.dataset.size; $("#sizeLbl").textContent = size; sz.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t)); ask(); };
+      root.querySelectorAll("[data-group]").forEach(g => g.onclick = e => { const t = e.target.closest("[data-val]"); if (!t) return; const gi = +g.dataset.group; sel[gi] = t.dataset.val; root.querySelector(`[data-lbl="${gi}"]`).textContent = sel[gi]; g.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t)); ask(); });
       root.querySelectorAll("[data-img]").forEach(t => t.onclick = () => { img = +t.dataset.img; $("#mainImg").innerHTML = pimg(p, img); root.querySelectorAll("[data-img]").forEach(o => o.classList.toggle("on", o === t)); });
-      $("#addBtn").onclick = () => { Cart.add(p.id, size, qty()); toast(`Added: ${qty()} x ${esc(p.name)} <a href="cart.html">View cart</a>`); };
-      const related = PRODUCTS.filter(x => x.id !== p.id && (x.category === p.category || x.brand === p.brand)).slice(0, 4);
+      $("#addBtn").onclick = () => { Cart.add(p.id, choice(), qty()); toast(`Added: ${qty()} x ${esc(p.name)} <a href="cart.html">View cart</a>`); };
+      const related = PRODUCTS.filter(x => x.id !== p.id && x.category === p.category).concat(PRODUCTS.filter(x => x.id !== p.id && x.category !== p.category)).slice(0, 4);
       $("#related").innerHTML = related.length ? `<section class="alt"><div class="wrap"><div class="shead"><h2>You may also like</h2></div>${grid(related)}</div></section>` : "";
     },
 
@@ -303,9 +313,9 @@
     contact() {
       $("#contactCards").innerHTML = `
         <div class="panel"><b>WhatsApp / Phone</b><a href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener">${esc(S.phone)}</a></div>
-        <div class="panel"><b>Email</b><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></div>
+        ${S.email ? `<div class="panel"><b>Email</b><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></div>` : `<div class="panel"><b>Call us</b><a href="tel:${esc(S.phone.replace(/[^0-9+]/g, ""))}">${esc(S.phone)}</a></div>`}
         <div class="panel"><b>Visit our store</b><span>${esc(S.address)}</span></div>
-        <div class="panel"><b>Opening hours</b><span>${esc(S.hours)}</span></div>`;
+        <div class="panel"><b>Custom sizes</b><span>${esc(S.customNote || "")}</span></div>`;
       $("#contactForm").onsubmit = e => {
         e.preventDefault(); const f = new FormData(e.target);
         window.open(waLink(`Message from website\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\n\n${f.get("msg")}`), "_blank");

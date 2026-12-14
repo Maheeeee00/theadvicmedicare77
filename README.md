@@ -40,7 +40,9 @@ Everything is in **`assets/js/config.js`**:
 
 - **STORE:** WhatsApp number (`923001234567` format), phone, email, address, opening hours and social links.
 - **BRANDS:** name, logo, colour and a short description for each brand.
-- **PRODUCTS:** name, brand, category, price, sizes, description, features and photos.
+- **CATEGORIES** and **HOME_SECTIONS:** the product groups, and which of them show on the home page.
+- **PRODUCTS:** name, brand, category, price, options (GSM, fabric, colour, size…), description, features and photos.
+  - `options: [{ name: "Colour", values: ["Blue", "White"] }]` gives the customer buttons to choose from.
   - `price: null` shows **"Ask for price"**. Put a number, e.g. `price: 1450`, to show the price and cart totals.
   - `oldPrice: 1800` shows a crossed-out sale price.
 
@@ -51,10 +53,10 @@ Everything is in **`assets/js/config.js`**:
 **Brand colours** for the whole site are at the top of `assets/css/style.css`.
 
 ### Before going live, replace these placeholders
-- [ ] WhatsApp number, phone, email and address in `config.js`
-- [ ] Brand 2 and Brand 3: real names, logos and descriptions
-- [ ] Real products, prices and photos
-- [ ] Text in [brackets] on `about.html`, `shipping-returns.html`, `faq.html`, `terms.html` and `contact.html`
+- [ ] Email and opening hours in `config.js` (optional, hidden while empty)
+- [ ] Prices (products show "Ask for price" until you add one)
+- [ ] Product photos
+- [ ] Text in [brackets] on `shipping-returns.html` and `contact.html`
 - [ ] Your domain in `sitemap.xml` and `robots.txt`
 
 ## Put it on GitHub
