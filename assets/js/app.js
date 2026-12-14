@@ -8,6 +8,7 @@
   const params = new URLSearchParams(location.search);
   const brandOf = id => BRANDS.find(b => b.id === id);
   const catOf = id => CATS.find(c => c.id === id);
+  const cname = c => (c && (c.short || c.name)) || "";
   const productOf = id => PRODUCTS.find(p => p.id === id);
   const money = n => S.currency + " " + Number(n).toLocaleString("en-PK");
   const priceHTML = p => p.price == null ? `<span class="price ask">Ask for price</span>`
@@ -67,7 +68,7 @@
     const wa = waLink("Assalam o Alaikum " + S.name + ", I have a question.");
     el.outerHTML = `<div class="topbar"><div class="wrap">
       <span class="side">${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 16)}Hospital linen &amp; medical wear</span>
-      <span class="mid">${esc(S.announcement)}</span>
+      <span class="mid"><span class="lg">${esc(S.announcement)}</span><span class="sm">Delivery all over Pakistan · Custom sizes</span></span>
       <span class="side"><a href="${wa}" target="_blank" rel="noopener">WhatsApp ${esc(S.phone)}</a></span>
     </div></div>
     <header class="site-header" id="siteHeader">
@@ -83,7 +84,7 @@
       <nav class="navbar" id="navbar" aria-label="Main"><div class="wrap"><ul class="mainnav">
         <li><a href="index.html"${on("home")}>Home</a></li>
         <li><a href="shop.html"${on("shop")}>Shop ${CHEV}</a>
-          <div class="drop">${CATS.map(c => `<a href="shop.html?category=${c.id}"><span class="di">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("")}<a class="all" href="shop.html">View all products →</a></div></li>
+          <div class="drop">${CATS.map(c => `<a href="shop.html?category=${c.id}"><span class="di">${ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("")}<a class="all" href="shop.html">View all products →</a></div></li>
         <li><a href="brands.html"${on("brands") || on("brand")}>Brands ${CHEV}</a>
           <div class="drop">${BRANDS.map(b => `<a href="brand.html?id=${b.id}"><span class="di" style="${b.logo ? "" : `background:${esc(b.color)};color:#fff`}">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : esc(b.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span>${esc(b.name)}</a>`).join("")}<a class="all" href="brands.html">All brands →</a></div></li>
         <li><a href="bulk-orders.html"${on("bulk")}>Bulk orders</a></li>
@@ -101,20 +102,25 @@
     const soc = Object.entries(S.social || {}).filter(([, v]) => v);
     const socIcon = { facebook: '<path d="M15 3h-3a4 4 0 0 0-4 4v3H6v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/>', instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>', tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c.5 3 2.5 5 5 5"/>' };
     const wa = waLink("Assalam o Alaikum " + S.name + ", I have a question.");
+    const shop = (window.HOME_SECTIONS || []).map(s => `<a href="${esc(s.link)}">${esc(s.short || s.title)}</a>`).join("");
     el.outerHTML = `<footer class="site-footer"><div class="wrap">
       <div class="fgrid">
-        <div>
+        <div class="fabout">
           <a class="flogo" href="index.html"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"><span><b>${esc(S.name)}</b><small>${esc(S.tagline.toUpperCase())}</small></span></a>
-          Hospital linen and medical wear for hospitals, clinics and homes, delivered all over Pakistan.
-          <div class="paychips" aria-label="Payment methods"><span>Cash on delivery</span><span>Bank transfer</span><span>JazzCash</span><span>Easypaisa</span></div>
+          <p>Surgical gowns, drapes and hospital linen. ${esc(S.customNote || "")}</p>
           ${soc.length ? `<div class="social">${soc.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener" aria-label="${k}">${svg(socIcon[k] || "", 18)}</a>`).join("")}</div>` : ""}
         </div>
-        <div><h4>Shop</h4><a href="shop.html">All products</a>${CATS.map(c => `<a href="shop.html?category=${c.id}">${esc(c.name)}</a>`).join("")}</div>
-        <div><h4>Brands</h4>${BRANDS.map(b => `<a href="brand.html?id=${b.id}">${esc(b.name)}</a>`).join("")}<a href="bulk-orders.html">Bulk orders</a></div>
-        <div><h4>Help</h4><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a><a href="about.html">About us</a></div>
-        <div><h4>Contact</h4><a href="${wa}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a>${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>` : ""}<span>${esc(S.address)}</span>${S.hours ? `<br><span>${esc(S.hours)}</span>` : ""}</div>
+        <div class="fcol"><h4>Shop</h4><a href="shop.html">All products</a>${shop}</div>
+        <div class="fcol"><h4>Help</h4><a href="bulk-orders.html">Bulk orders</a><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms</a></div>
+        <div class="fcontact"><h4>Contact</h4>
+          <a href="${wa}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 16)}${esc(S.phone)}</a>
+          ${S.email ? `<a href="mailto:${esc(S.email)}">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', 16)}${esc(S.email)}</a>` : ""}
+          <span>${svg('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>', 16)}${esc(S.address)}</span>
+          ${S.hours ? `<span>${svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 16)}${esc(S.hours)}</span>` : ""}
+        </div>
       </div>
-      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>${esc(S.customNote || "Care you can trust")}</span></div>
+      <nav class="fmini" aria-label="Footer"><a href="shop.html">Shop</a><a href="bulk-orders.html">Bulk orders</a><a href="about.html">About</a><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping</a><a href="privacy-policy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical</span><span class="paychips"><span>Cash on delivery</span><span>Bank transfer</span><span>JazzCash</span><span>Easypaisa</span></span></div>
     </div></footer>
     <a class="fab" href="${wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_SVG}</a>`;
   }
@@ -161,7 +167,7 @@
   const pages = {
     home() {
       const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
-      $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("");
+      $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("");
       const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));
       $("#brandSections").innerHTML = secs.map((s, i) => {
         const list = PRODUCTS.filter(p => s.brand ? p.brand === s.brand : s.categories.includes(p.category)).slice(0, 4);
@@ -173,7 +179,7 @@
       const state = { q: params.get("q") || "", brands: new Set(params.getAll("brand")), cat: params.get("category") || "", sort: params.get("sort") || "featured" };
       $("#filters").innerHTML = `<details id="fdet" open><summary>Filters</summary><div class="fin">
         ${BRANDS.length < 2 ? "" : `<div><h3>Brand</h3>`}${BRANDS.length < 2 ? "" : BRANDS.map(b => `<label><input type="checkbox" name="brand" value="${b.id}"${state.brands.has(b.id) ? " checked" : ""}>${esc(b.name)}</label>`).join("") + "</div>"}
-        <div><h3>Category</h3><label><input type="radio" name="category" value=""${!state.cat ? " checked" : ""}>All categories</label>${CATS.map(c => `<label><input type="radio" name="category" value="${c.id}"${state.cat === c.id ? " checked" : ""}>${esc(c.name)}</label>`).join("")}</div>
+        <div><h3>Category</h3><label><input type="radio" name="category" value=""${!state.cat ? " checked" : ""}>All categories</label>${CATS.map(c => `<label><input type="radio" name="category" value="${c.id}"${state.cat === c.id ? " checked" : ""}>${esc(cname(c))}</label>`).join("")}</div>
         <a class="btn ghost sm" href="shop.html">Clear filters</a></div></details>`;
       if (innerWidth < 760) $("#fdet").open = false;
       $("#sort").value = state.sort;
@@ -215,7 +221,7 @@
       const cats = CATS.filter(c => list.some(p => p.category === c.id));
       $("#brandPage").innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brands.html">Brands</a> / ${esc(b.name)}</div>
         <div class="bbanner" style="background:${esc(b.color)}">${bmark(b)}<div><h1>${esc(b.name)}</h1><p>${esc(b.about)}</p></div></div>
-        <div class="toolbar" style="margin-top:18px"><span>${list.length} products</span><span class="btns" id="bcats"><button class="opt on" data-c="">All</button>${cats.map(c => `<button class="opt" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</span></div>
+        <div class="toolbar" style="margin-top:18px"><span>${list.length} products</span><span class="chips" id="bcats"><button class="opt on" data-c="">All</button>${cats.map(c => `<button class="opt" data-c="${c.id}">${esc(cname(c))}</button>`).join("")}</span></div>
         <div id="bgrid" style="padding-bottom:56px">${grid(list)}</div>`;
       $("#bcats").onclick = e => { const t = e.target.closest("[data-c]"); if (!t) return;
         document.querySelectorAll("#bcats .opt").forEach(o => o.classList.toggle("on", o === t));
@@ -311,11 +317,13 @@
     },
 
     contact() {
+      const tel = S.phone.replace(/[^0-9+]/g, "");
       $("#contactCards").innerHTML = `
-        <div class="panel"><b>WhatsApp / Phone</b><a href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener">${esc(S.phone)}</a></div>
-        ${S.email ? `<div class="panel"><b>Email</b><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></div>` : `<div class="panel"><b>Call us</b><a href="tel:${esc(S.phone.replace(/[^0-9+]/g, ""))}">${esc(S.phone)}</a></div>`}
-        <div class="panel"><b>Visit our store</b><span>${esc(S.address)}</span></div>
-        <div class="panel"><b>Custom sizes</b><span>${esc(S.customNote || "")}</span></div>`;
+        <a class="panel ccard" href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener"><span class="cic wa">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 22)}</span><span><b>WhatsApp</b><span>${esc(S.phone)}</span></span></a>
+        <a class="panel ccard" href="tel:${esc(tel)}"><span class="cic">${svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>', 22)}</span><span><b>Call us</b><span>${esc(S.phone)}</span></span></a>
+        ${S.email ? `<a class="panel ccard" href="mailto:${esc(S.email)}"><span class="cic">${svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', 22)}</span><span><b>Email</b><span>${esc(S.email)}</span></span></a>` : ""}
+        <a class="panel ccard" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(S.address)}" target="_blank" rel="noopener"><span class="cic">${svg('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>', 22)}</span><span><b>Visit us</b><span>${esc(S.address)}</span></span></a>`;
+      const map = $("#mapBox"); if (map) map.innerHTML = `<iframe title="Map to ${esc(S.name)}" src="https://www.google.com/maps?q=${encodeURIComponent(S.address)}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
       $("#contactForm").onsubmit = e => {
         e.preventDefault(); const f = new FormData(e.target);
         window.open(waLink(`Message from website\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\n\n${f.get("msg")}`), "_blank");

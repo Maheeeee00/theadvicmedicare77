@@ -20,29 +20,30 @@ window.STORE = {
 };
 
 /* ---------- CATEGORIES (in the order they appear) ----------
+   short: shorter name used in menus, filters and the footer
    icon: sheet | gown | surg | scrub | coat | drape | towel | blanket | pillow | eye | kit | curtain */
 window.CATEGORIES = [
-  { id: "disposable-gowns", name: "Disposable Gowns", icon: "surg" },
-  { id: "reusable-gowns", name: "Reusable Gowns", icon: "gown" },
-  { id: "disposable-bedsheets", name: "Disposable Bedsheets", icon: "sheet" },
-  { id: "reusable-bedsheets", name: "Reusable Bedsheets", icon: "pillow" },
-  { id: "drape-sheets-non-woven", name: "Drape Sheets & Towels – Non Woven", icon: "drape" },
-  { id: "drape-sheets-absorbent", name: "Drape Sheets & OT Towels – Absorbent", icon: "towel" },
-  { id: "drape-sheets-reusable", name: "Drape Sheets & OT Towels – Reusable", icon: "blanket" },
-  { id: "eye-drapes", name: "Eye Drapes", icon: "eye" },
-  { id: "surgical-drape-sheets", name: "Surgical Drape Sheets", icon: "drape" },
-  { id: "surgical-drape-packs", name: "Surgical Drape Packs & Kits", icon: "kit" },
-  { id: "hospital-dresses-blankets", name: "Hospital Dresses & Blankets", icon: "scrub" }
+  { id: "disposable-gowns", name: "Disposable Gowns", short: "Disposable Gowns", icon: "surg" },
+  { id: "reusable-gowns", name: "Reusable Gowns", short: "Reusable Gowns", icon: "gown" },
+  { id: "disposable-bedsheets", name: "Disposable Bedsheets", short: "Disposable Bedsheets", icon: "sheet" },
+  { id: "reusable-bedsheets", name: "Reusable Bedsheets", short: "Reusable Bedsheets", icon: "pillow" },
+  { id: "drape-sheets-non-woven", name: "Drape Sheets & Towels – Non Woven", short: "Non-Woven Drapes", icon: "drape" },
+  { id: "drape-sheets-absorbent", name: "Drape Sheets & OT Towels – Absorbent", short: "Absorbent OT Towels", icon: "towel" },
+  { id: "drape-sheets-reusable", name: "Drape Sheets & OT Towels – Reusable", short: "Reusable OT Towels", icon: "blanket" },
+  { id: "eye-drapes", name: "Eye Drapes", short: "Eye Drapes", icon: "eye" },
+  { id: "surgical-drape-sheets", name: "Surgical Drape Sheets", short: "Surgical Drapes", icon: "drape" },
+  { id: "surgical-drape-packs", name: "Surgical Drape Packs & Kits", short: "Drape Packs & Kits", icon: "kit" },
+  { id: "hospital-dresses-blankets", name: "Hospital Dresses & Blankets", short: "Dresses & Blankets", icon: "scrub" }
 ];
 
 /* ---------- HOME PAGE PRODUCT SECTIONS ----------
    Each section shows up to 4 products from the listed categories. */
 window.HOME_SECTIONS = [
-  { title: "Surgical & Patient Gowns", eyebrow: "Gowns", about: "Disposable gowns from 20 to 70 GSM, and reusable surgeon gowns in PC, cotton and Zeen fabric.", categories: ["disposable-gowns", "reusable-gowns"], link: "shop.html?category=disposable-gowns" },
-  { title: "Hospital Bedsheets", eyebrow: "Bedsheets", about: "Disposable bedsheets with pillow cover, and reusable bedsheets in blue and white.", categories: ["disposable-bedsheets", "reusable-bedsheets"], link: "shop.html?category=disposable-bedsheets" },
-  { title: "Drape Sheets & OT Towels", eyebrow: "Drapes & towels", about: "Non-woven, absorbent and reusable Zeen drape sheets in four standard sizes.", categories: ["drape-sheets-non-woven", "drape-sheets-absorbent", "drape-sheets-reusable", "eye-drapes"], link: "shop.html?category=drape-sheets-non-woven" },
-  { title: "Surgical Drapes, Packs & Kits", eyebrow: "Operation theatre", about: "Procedure drapes and complete drape packs for C-section, orthopedic, ophthalmic, spinal and more.", categories: ["surgical-drape-sheets", "surgical-drape-packs"], link: "shop.html?category=surgical-drape-packs" },
-  { title: "Hospital Dresses & Blankets", eyebrow: "Staff & patients", about: "Doctor scrubs, lab coats, staff and patient dresses, hospital blankets and curtains.", categories: ["hospital-dresses-blankets"], link: "shop.html?category=hospital-dresses-blankets" }
+  { title: "Surgical & Patient Gowns", short: "Gowns", eyebrow: "Gowns", about: "Disposable gowns from 20 to 70 GSM, and reusable surgeon gowns in PC, cotton and Zeen fabric.", categories: ["disposable-gowns", "reusable-gowns"], link: "shop.html?category=disposable-gowns" },
+  { title: "Hospital Bedsheets", short: "Bedsheets", eyebrow: "Bedsheets", about: "Disposable bedsheets with pillow cover, and reusable bedsheets in blue and white.", categories: ["disposable-bedsheets", "reusable-bedsheets"], link: "shop.html?category=disposable-bedsheets" },
+  { title: "Drape Sheets & OT Towels", short: "Drape Sheets & OT Towels", eyebrow: "Drapes & towels", about: "Non-woven, absorbent and reusable Zeen drape sheets in four standard sizes.", categories: ["drape-sheets-non-woven", "drape-sheets-absorbent", "drape-sheets-reusable", "eye-drapes"], link: "shop.html?category=drape-sheets-non-woven" },
+  { title: "Surgical Drapes, Packs & Kits", short: "Surgical Drape Packs & Kits", eyebrow: "Operation theatre", about: "Procedure drapes and complete drape packs for C-section, orthopedic, ophthalmic, spinal and more.", categories: ["surgical-drape-sheets", "surgical-drape-packs"], link: "shop.html?category=surgical-drape-packs" },
+  { title: "Hospital Dresses & Blankets", short: "Hospital Dresses & Blankets", eyebrow: "Staff & patients", about: "Doctor scrubs, lab coats, staff and patient dresses, hospital blankets and curtains.", categories: ["hospital-dresses-blankets"], link: "shop.html?category=hospital-dresses-blankets" }
 ];
 
 /* ---------- BRANDS ----------
