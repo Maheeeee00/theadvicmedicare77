@@ -1,0 +1,293 @@
+/* Advic Medicare – store logic (header, footer, cart, pages).
+   Store details, brands and products live in config.js. */
+(function () {
+  "use strict";
+  const S = window.STORE, BRANDS = window.BRANDS, CATS = window.CATEGORIES, PRODUCTS = window.PRODUCTS;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const params = new URLSearchParams(location.search);
+  const brandOf = id => BRANDS.find(b => b.id === id);
+  const catOf = id => CATS.find(c => c.id === id);
+  const productOf = id => PRODUCTS.find(p => p.id === id);
+  const money = n => S.currency + " " + Number(n).toLocaleString("en-PK");
+  const priceHTML = p => p.price == null ? `<span class="price ask">Ask for price</span>`
+    : `<span class="price">${money(p.price)}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ""}</span>`;
+  const waLink = text => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`;
+
+  /* ---------- icons ---------- */
+  const st = 'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ICON = {
+    sheet: `<svg viewBox="0 0 48 48" ${st}><rect x="6" y="12" width="36" height="24" rx="3"/><path d="M6 18h36M12 12v24M30 24h6M30 29h6"/></svg>`,
+    gown: `<svg viewBox="0 0 48 48" ${st}><path d="M18 6l-8 6 3 8 3-2v24h16V18l3 2 3-8-8-6"/><path d="M18 6c1 3 3 5 6 5s5-2 6-5M24 11v31"/></svg>`,
+    surg: `<svg viewBox="0 0 48 48" ${st}><path d="M17 6l-9 7 4 9 4-3v23h16V19l4 3 4-9-9-7"/><path d="M17 6c1.5 3 4 4 7 4s5.5-1 7-4M16 24h16"/></svg>`,
+    scrub: `<svg viewBox="0 0 48 48" ${st}><path d="M16 6l-8 5 3 8 4-2v12h18V17l4 2 3-8-8-5"/><path d="M19 6l5 7 5-7M15 29l-1 13h8l2-9 2 9h8l-1-13"/></svg>`,
+    coat: `<svg viewBox="0 0 48 48" ${st}><path d="M17 6l-9 6 2 30h28l2-30-9-6"/><path d="M17 6l7 10 7-10M24 16v26M14 30h5M29 30h5"/></svg>`,
+    drape: `<svg viewBox="0 0 48 48" ${st}><path d="M6 10h36v28H6z"/><circle cx="24" cy="24" r="5"/><path d="M6 16h36M6 32h36"/></svg>`,
+    pillow: `<svg viewBox="0 0 48 48" ${st}><path d="M8 16c0-4 4-5 16-5s16 1 16 5v16c0 4-4 5-16 5s-16-1-16-5z"/><path d="M14 20h20"/></svg>`,
+    blanket: `<svg viewBox="0 0 48 48" ${st}><path d="M8 10h32v22H8z"/><path d="M8 32c0 4 4 6 8 6h24V28M8 16h32M8 22h32"/></svg>`,
+    towel: `<svg viewBox="0 0 48 48" ${st}><path d="M10 8h28v32H10z"/><path d="M10 32h28M10 35h28M18 8v24"/></svg>`
+  };
+  const NAME_ICON = [["lab coat", "coat"], ["pillow", "pillow"], ["towel", "towel"], ["blanket", "blanket"], ["wrap", "drape"]];
+  const iconFor = p => { const n = p.name.toLowerCase(); const m = NAME_ICON.find(([k]) => n.includes(k)); return ICON[m ? m[1] : (catOf(p.category)?.icon || "sheet")]; };
+  const pimg = (p, i = 0) => `<div class="pimg">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}${p.images && p.images[i] ? `<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">` : iconFor(p)}</div>`;
+  const svg = (d, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const WA_SVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>`;
+  const bmark = b => `<div class="bmark" style="background:${esc(b.color)}">${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)} logo">` : esc(b.name)}</div>`;
+
+  /* ---------- cart (saved in the browser) ---------- */
+  const CART_KEY = "advic-cart-v1";
+  const Cart = {
+    get() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } },
+    set(items) { try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) {} updateCount(); },
+    add(id, size, qty = 1) {
+      const items = Cart.get(); const f = items.find(i => i.id === id && i.size === size);
+      f ? (f.qty += qty) : items.push({ id, size, qty }); Cart.set(items);
+    },
+    count() { return Cart.get().reduce((n, i) => n + i.qty, 0); }
+  };
+  function updateCount() { document.querySelectorAll("[data-cart-count]").forEach(el => el.textContent = Cart.count()); }
+
+  function toast(html) {
+    let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.innerHTML = html; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* ---------- shared header & footer ---------- */
+  function header() {
+    const page = document.body.dataset.page;
+    const nav = [["index.html", "Home", "home"], ["shop.html", "Shop all", "shop"], ["brands.html", "Brands", "brands"],
+      ["bulk-orders.html", "Bulk orders", "bulk"], ["about.html", "About us", "about"], ["contact.html", "Contact", "contact"]];
+    const el = $("#site-header"); if (!el) return;
+    el.outerHTML = `<div class="topbar">${esc(S.announcement)} · WhatsApp ${esc(S.phone)}</div>
+    <header class="site-header"><div class="wrap">
+      <div class="hrow">
+        <a class="logo" href="index.html" aria-label="${esc(S.name)} home"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"><span><b>${esc(S.name)}</b><small>${esc(S.tagline.toUpperCase())}</small></span></a>
+        <form class="search" action="shop.html" role="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20)}<label class="sr" for="hq">Search products</label><input id="hq" name="q" type="search" placeholder="Search bedsheets, gowns, scrubs…" value="${esc(params.get("q") || "")}"></form>
+        <div class="hicons">
+          <a class="iconbtn hide-sm" href="contact.html" aria-label="Contact us">${svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>')}</a>
+          <a class="iconbtn" href="cart.html" aria-label="Cart">${svg('<path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', 23)}<span class="badge" data-cart-count>0</span></a>
+          <button class="iconbtn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 24)}</button>
+        </div>
+      </div>
+      <nav class="mainnav" id="mainnav" aria-label="Main">${nav.map(([h, t, k]) => `<a href="${h}"${k === page ? ' class="on" aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+    </div></header>`;
+    $("#menuBtn").onclick = e => { const n = $("#mainnav"); n.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", n.classList.contains("open")); };
+  }
+
+  function footer() {
+    const el = $("#site-footer"); if (!el) return;
+    const soc = Object.entries(S.social || {}).filter(([, v]) => v);
+    const socIcon = { facebook: '<path d="M15 3h-3a4 4 0 0 0-4 4v3H6v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/>', instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>', tiktok: '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c.5 3 2.5 5 5 5"/>' };
+    el.outerHTML = `<footer class="site-footer"><div class="wrap">
+      <div class="fgrid">
+        <div><b class="fbrand">${esc(S.name)}</b>${esc(S.tagline)}. Hospital linen and medical wear, delivered all over Pakistan.
+          ${soc.length ? `<div class="social">${soc.map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener" aria-label="${k}">${svg(socIcon[k] || "", 18)}</a>`).join("")}</div>` : ""}</div>
+        <div><b>Shop</b><a href="shop.html">All products</a>${CATS.map(c => `<a href="shop.html?category=${c.id}">${esc(c.name)}</a>`).join("")}</div>
+        <div><b>Brands</b>${BRANDS.map(b => `<a href="brand.html?id=${b.id}">${esc(b.name)}</a>`).join("")}<a href="bulk-orders.html">Bulk orders</a></div>
+        <div><b>Help</b><a href="faq.html">FAQs</a><a href="shipping-returns.html">Shipping &amp; returns</a><a href="privacy-policy.html">Privacy policy</a><a href="terms.html">Terms &amp; conditions</a><a href="contact.html">Contact us</a></div>
+        <div><b>Contact</b><a href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener">WhatsApp: ${esc(S.phone)}</a><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><span>${esc(S.address)}</span><br><span>${esc(S.hours)}</span></div>
+      </div>
+      <div class="copy"><span>© ${new Date().getFullYear()} ${esc(S.name)} · AM Surgical. All rights reserved.</span><span>Delivery all over Pakistan</span></div>
+    </div></footer>
+    <a class="fab" href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_SVG}</a>`;
+  }
+
+  /* ---------- product card ---------- */
+  function card(p) {
+    const b = brandOf(p.brand) || { name: "" };
+    const url = `product.html?id=${encodeURIComponent(p.id)}`;
+    return `<div class="card">
+      <a class="pimg-link" href="${url}" aria-label="${esc(p.name)}">${pimg(p)}</a>
+      <a class="bn" href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a>
+      <h3><a href="${url}">${esc(p.name)}</a></h3>
+      ${priceHTML(p)}
+      ${p.sizes && p.sizes.length > 1 ? `<a class="add" style="text-align:center;text-decoration:none" href="${url}">Choose size</a>`
+        : `<button class="add" data-add="${esc(p.id)}">Add to cart</button>`}
+    </div>`;
+  }
+  const grid = list => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p class="empty">No products found.</p>`;
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-add]"); if (!t) return;
+    const p = productOf(t.dataset.add); if (!p) return;
+    Cart.add(p.id, (p.sizes && p.sizes[0]) || "", 1);
+    toast(`Added: ${esc(p.name)} <a href="cart.html">View cart</a>`);
+    t.classList.add("done"); t.textContent = "Added ✓"; setTimeout(() => { t.classList.remove("done"); t.textContent = "Add to cart"; }, 1200);
+  });
+
+  const TRUST = `<div class="trust"><div class="wrap g">
+    <div>${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 28)}<h3>Delivery across Pakistan</h3><p>We ship to every city. Order online or visit our store.</p></div>
+    <div>${svg('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v8M8 12h8"/>', 28)}<h3>Hospital-grade quality</h3><p>Fabrics chosen for repeated hot washing and patient comfort.</p></div>
+    <div>${svg('<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>', 28)}<h3>Bulk &amp; hospital orders</h3><p>Special pricing and custom sizes for large orders.</p></div>
+    <div>${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 28)}<h3>Easy WhatsApp ordering</h3><p>Add products to your cart and send your order to us in one tap.</p></div>
+  </div></div>`;
+  const BULK_CTA = `<section><div class="wrap"><div class="cta"><div><h2>Buying for a hospital or clinic?</h2><p>Send us your list of products and quantities. We'll reply with bulk prices and delivery time.</p></div><a class="btn white" href="bulk-orders.html">Request a bulk quote</a></div></div></section>`;
+
+  /* ---------- pages ---------- */
+  const pages = {
+    home() {
+      $("#brandTiles").innerHTML = BRANDS.map(b => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}<b>${esc(b.name)}</b><span>Shop ${PRODUCTS.filter(p => p.brand === b.id).length} products →</span></a>`).join("");
+      $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(c.name)}</a>`).join("");
+      $("#brandSections").innerHTML = BRANDS.map((b, i) => {
+        const list = PRODUCTS.filter(p => p.brand === b.id).slice(0, 4);
+        return `<section class="${i % 2 ? "" : "alt"}"><div class="wrap"><div class="shead"><div><h2>${esc(b.name)}</h2><p>${esc(b.about)}</p></div><a href="brand.html?id=${b.id}">View all ${esc(b.name)} →</a></div>${grid(list)}</div></section>`;
+      }).join("") + TRUST + BULK_CTA;
+    },
+
+    shop() {
+      const state = { q: params.get("q") || "", brands: new Set(params.getAll("brand")), cat: params.get("category") || "", sort: params.get("sort") || "featured" };
+      $("#filters").innerHTML = `
+        <div><h3>Brand</h3>${BRANDS.map(b => `<label><input type="checkbox" name="brand" value="${b.id}"${state.brands.has(b.id) ? " checked" : ""}>${esc(b.name)}</label>`).join("")}</div>
+        <div><h3>Category</h3><label><input type="radio" name="category" value=""${!state.cat ? " checked" : ""}>All categories</label>${CATS.map(c => `<label><input type="radio" name="category" value="${c.id}"${state.cat === c.id ? " checked" : ""}>${esc(c.name)}</label>`).join("")}</div>
+        <a class="btn ghost sm" href="shop.html">Clear filters</a>`;
+      $("#sort").value = state.sort;
+      const draw = () => {
+        const q = state.q.trim().toLowerCase();
+        let list = PRODUCTS.filter(p => (!state.brands.size || state.brands.has(p.brand)) && (!state.cat || p.category === state.cat) &&
+          (!q || [p.name, p.description, brandOf(p.brand)?.name, catOf(p.category)?.name].join(" ").toLowerCase().includes(q)));
+        const pr = p => p.price == null ? Infinity : p.price;
+        if (state.sort === "price-asc") list.sort((a, b) => pr(a) - pr(b));
+        if (state.sort === "price-desc") list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
+        if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+        const c = catOf(state.cat);
+        $("#shopTitle").textContent = state.q ? `Results for “${state.q}”` : c ? c.name : "All products";
+        $("#crumbCur").textContent = c ? c.name : "Shop";
+        $("#count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
+        $("#results").innerHTML = list.length ? grid(list) : `<p class="empty">No products match. Try another word, or <a href="contact.html">ask us on WhatsApp</a>.</p>`;
+        const u = new URLSearchParams(); if (state.q) u.set("q", state.q); state.brands.forEach(b => u.append("brand", b)); if (state.cat) u.set("category", state.cat); if (state.sort !== "featured") u.set("sort", state.sort);
+        history.replaceState(null, "", "shop.html" + (u.toString() ? "?" + u : ""));
+      };
+      $("#filters").addEventListener("change", e => {
+        if (e.target.name === "brand") e.target.checked ? state.brands.add(e.target.value) : state.brands.delete(e.target.value);
+        if (e.target.name === "category") state.cat = e.target.value;
+        draw();
+      });
+      $("#sort").onchange = e => { state.sort = e.target.value; draw(); };
+      const hq = $("#hq"); if (hq) hq.addEventListener("input", e => { state.q = e.target.value; draw(); });
+      draw();
+    },
+
+    brands() {
+      $("#brandList").innerHTML = BRANDS.map(b => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}<b>${esc(b.name)}</b><p style="margin:0;color:var(--muted);font-size:14px">${esc(b.about)}</p><span>Shop ${PRODUCTS.filter(p => p.brand === b.id).length} products →</span></a>`).join("");
+    },
+
+    brand() {
+      const b = brandOf(params.get("id"));
+      if (!b) { $("#brandPage").innerHTML = `<div class="pagehead"><h1>Brand not found</h1><p><a href="brands.html">See all brands</a></p></div>`; return; }
+      document.title = `${b.name} | ${S.name}`;
+      const list = PRODUCTS.filter(p => p.brand === b.id);
+      const cats = CATS.filter(c => list.some(p => p.category === c.id));
+      $("#brandPage").innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brands.html">Brands</a> / ${esc(b.name)}</div>
+        <div class="bbanner" style="background:${esc(b.color)}">${bmark(b)}<div><h1>${esc(b.name)}</h1><p>${esc(b.about)}</p></div></div>
+        <div class="toolbar" style="margin-top:18px"><span>${list.length} products</span><span class="btns" id="bcats"><button class="opt on" data-c="">All</button>${cats.map(c => `<button class="opt" data-c="${c.id}">${esc(c.name)}</button>`).join("")}</span></div>
+        <div id="bgrid" style="padding-bottom:56px">${grid(list)}</div>`;
+      $("#bcats").onclick = e => { const t = e.target.closest("[data-c]"); if (!t) return;
+        document.querySelectorAll("#bcats .opt").forEach(o => o.classList.toggle("on", o === t));
+        $("#bgrid").innerHTML = grid(list.filter(p => !t.dataset.c || p.category === t.dataset.c)); };
+    },
+
+    product() {
+      const p = productOf(params.get("id")); const root = $("#productPage");
+      if (!p) { root.innerHTML = `<div class="pagehead"><h1>Product not found</h1><p><a href="shop.html">Back to the shop</a></p></div>`; return; }
+      const b = brandOf(p.brand) || {}; const c = catOf(p.category) || {};
+      document.title = `${p.name} – ${b.name} | ${S.name}`;
+      let size = (p.sizes && p.sizes[0]) || "", img = 0;
+      root.innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a> / <a href="shop.html?category=${esc(p.category)}">${esc(c.name)}</a> / ${esc(p.name)}</div>
+      <div class="pd">
+        <div class="gallery"><div id="mainImg">${pimg(p, 0)}</div>
+          ${p.images && p.images.length > 1 ? `<div class="thumbs">${p.images.map((src, i) => `<button data-img="${i}" class="${i ? "" : "on"}" aria-label="Image ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join("")}</div>` : ""}</div>
+        <div class="info">
+          <a class="bn" href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a>
+          <h1>${esc(p.name)}</h1>
+          ${priceHTML(p)}
+          <p>${esc(p.description)}</p>
+          ${p.sizes && p.sizes.length ? `<div><b style="display:block;margin-bottom:8px;font-size:14px">Size: <span id="sizeLbl">${esc(size)}</span></b><div class="opts" id="sizes">${p.sizes.map((s, i) => `<button class="opt${i ? "" : " on"}" data-size="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
+          <div><b style="display:block;margin-bottom:8px;font-size:14px">Quantity</b><div class="qty"><button id="qm" aria-label="Less">−</button><input id="qv" type="number" min="1" value="1" aria-label="Quantity"><button id="qp" aria-label="More">+</button></div></div>
+          <div class="buyrow"><button class="btn" id="addBtn">Add to cart</button><a class="btn wa" id="askBtn" target="_blank" rel="noopener">${p.price == null ? "Ask price on WhatsApp" : "Order on WhatsApp"}</a></div>
+          ${p.features && p.features.length ? `<ul class="ticks">${p.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+          <div class="perks"><div><b>Delivery</b>All over Pakistan</div><div><b>Bulk orders</b><a href="bulk-orders.html">Get a quote</a></div><div><b>Need help?</b><a href="contact.html">Contact us</a></div></div>
+        </div>
+      </div>`;
+      const qty = () => Math.max(1, parseInt($("#qv").value, 10) || 1);
+      const ask = () => $("#askBtn").href = waLink(`Assalam o Alaikum ${S.name}, I'm interested in:\n${qty()} x ${p.name} (${b.name})${size ? " – size " + size : ""}\nLink: ${location.href}`);
+      ask();
+      $("#qm").onclick = () => { $("#qv").value = Math.max(1, qty() - 1); ask(); };
+      $("#qp").onclick = () => { $("#qv").value = qty() + 1; ask(); };
+      $("#qv").oninput = ask;
+      const sz = $("#sizes"); if (sz) sz.onclick = e => { const t = e.target.closest("[data-size]"); if (!t) return; size = t.dataset.size; $("#sizeLbl").textContent = size; sz.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t)); ask(); };
+      root.querySelectorAll("[data-img]").forEach(t => t.onclick = () => { img = +t.dataset.img; $("#mainImg").innerHTML = pimg(p, img); root.querySelectorAll("[data-img]").forEach(o => o.classList.toggle("on", o === t)); });
+      $("#addBtn").onclick = () => { Cart.add(p.id, size, qty()); toast(`Added: ${qty()} x ${esc(p.name)} <a href="cart.html">View cart</a>`); };
+      const related = PRODUCTS.filter(x => x.id !== p.id && (x.category === p.category || x.brand === p.brand)).slice(0, 4);
+      $("#related").innerHTML = related.length ? `<section class="alt"><div class="wrap"><div class="shead"><h2>You may also like</h2></div>${grid(related)}</div></section>` : "";
+    },
+
+    cart() {
+      const draw = () => {
+        const items = Cart.get().filter(i => productOf(i.id));
+        if (!items.length) { $("#cartPage").innerHTML = `<div class="panel" style="text-align:center;padding:48px;margin-bottom:64px"><h2>Your cart is empty</h2><p class="small" style="margin:10px 0 20px">Browse our brands and add products to your cart.</p><a class="btn" href="shop.html">Start shopping</a></div>`; return; }
+        const allPriced = items.every(i => productOf(i.id).price != null);
+        const sub = items.reduce((s, i) => s + (productOf(i.id).price || 0) * i.qty, 0);
+        $("#cartPage").innerHTML = `<div class="cartpage">
+          <div class="citems">${items.map((i, n) => { const p = productOf(i.id); const b = brandOf(p.brand) || {}; return `<div class="citem">
+            <a class="th" href="product.html?id=${esc(p.id)}">${pimg(p)}</a>
+            <div class="ci"><a href="product.html?id=${esc(p.id)}">${esc(p.name)}</a><small>${esc(b.name)}${i.size ? " · " + esc(i.size) : ""}</small>${priceHTML(p)}</div>
+            <div class="qty"><button data-dec="${n}" aria-label="Less">−</button><input value="${i.qty}" readonly aria-label="Quantity"><button data-inc="${n}" aria-label="More">+</button></div>
+            <button class="linkbtn" data-rm="${n}">Remove</button></div>`; }).join("")}
+            <p style="margin-top:18px"><a href="shop.html">← Continue shopping</a></p></div>
+          <form class="summary" id="orderForm">
+            <h2 style="font-size:22px">Order summary</h2>
+            <div class="row"><span>Items</span><span>${Cart.count()}</span></div>
+            <div class="row total"><span>Subtotal</span><span>${allPriced ? money(sub) : "To be confirmed"}</span></div>
+            <p class="small">Delivery charges and final total are confirmed with you on WhatsApp.</p>
+            <label class="field">Full name<input name="name" required autocomplete="name"></label>
+            <label class="field">Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel"></label>
+            <label class="field">City<input name="city" required autocomplete="address-level2"></label>
+            <label class="field">Delivery address<textarea name="address" rows="2" required autocomplete="street-address"></textarea></label>
+            <label class="field">Payment<select name="pay"><option>Cash on delivery</option><option>Bank transfer</option><option>JazzCash / Easypaisa</option></select></label>
+            <label class="field">Note (optional)<input name="note"></label>
+            <button class="btn wa block" type="submit">${WA_SVG.replace('width="28" height="28"', 'width="20" height="20"')} Place order on WhatsApp</button>
+          </form></div>`;
+        $("#orderForm").onsubmit = e => {
+          e.preventDefault(); const f = new FormData(e.target);
+          const lines = items.map(i => { const p = productOf(i.id); return `• ${i.qty} x ${p.name} (${brandOf(p.brand)?.name || ""})${i.size ? " – " + i.size : ""} – ${p.price == null ? "price to confirm" : money(p.price * i.qty)}`; });
+          const msg = `Assalam o Alaikum ${S.name}, I want to place an order:\n\n${lines.join("\n")}\n\nSubtotal: ${allPriced ? money(sub) : "to confirm"}\n\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\nCity: ${f.get("city")}\nAddress: ${f.get("address")}\nPayment: ${f.get("pay")}${f.get("note") ? "\nNote: " + f.get("note") : ""}`;
+          window.open(waLink(msg), "_blank");
+        };
+      };
+      $("#cartPage").addEventListener("click", e => {
+        const t = e.target.closest("[data-inc],[data-dec],[data-rm]"); if (!t) return;
+        const items = Cart.get().filter(i => productOf(i.id)); const n = +(t.dataset.inc ?? t.dataset.dec ?? t.dataset.rm);
+        if (t.dataset.inc != null) items[n].qty++;
+        if (t.dataset.dec != null) items[n].qty--;
+        if (t.dataset.rm != null || items[n].qty < 1) items.splice(n, 1);
+        Cart.set(items); draw();
+      });
+      draw();
+    },
+
+    bulk() {
+      $("#bulkForm").onsubmit = e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        window.open(waLink(`Bulk quote request – ${S.name}\n\nName: ${f.get("name")}\nHospital / organisation: ${f.get("org")}\nCity: ${f.get("city")}\nPhone: ${f.get("phone")}\nEmail: ${f.get("email") || "-"}\nNeeded by: ${f.get("date") || "-"}\n\nProducts & quantities:\n${f.get("items")}`), "_blank");
+      };
+    },
+
+    contact() {
+      $("#contactCards").innerHTML = `
+        <div class="panel"><b>WhatsApp / Phone</b><a href="${waLink("Assalam o Alaikum " + S.name + ", I have a question.")}" target="_blank" rel="noopener">${esc(S.phone)}</a></div>
+        <div class="panel"><b>Email</b><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></div>
+        <div class="panel"><b>Visit our store</b><span>${esc(S.address)}</span></div>
+        <div class="panel"><b>Opening hours</b><span>${esc(S.hours)}</span></div>`;
+      $("#contactForm").onsubmit = e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        window.open(waLink(`Message from website\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\n\n${f.get("msg")}`), "_blank");
+      };
+    }
+  };
+
+  /* fill any element marked data-store="phone|email|address|hours|name" */
+  function fillStore() { document.querySelectorAll("[data-store]").forEach(el => el.textContent = S[el.dataset.store] || ""); }
+
+  header(); footer(); fillStore(); updateCount();
+  const run = pages[document.body.dataset.page]; if (run) run();
+})();
