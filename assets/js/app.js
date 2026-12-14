@@ -171,7 +171,7 @@
       const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));
       $("#brandSections").innerHTML = secs.map((s, i) => {
         const list = PRODUCTS.filter(p => s.brand ? p.brand === s.brand : s.categories.includes(p.category)).slice(0, 4);
-        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">${esc(s.eyebrow || "")}</span><h2>${esc(s.title)}</h2><p>${esc(s.about || "")}</p></div><a class="link-arrow" href="${esc(s.link)}">View all ${ARROW}</a></div>${grid(list)}</div></section>`;
+        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">${esc(s.eyebrow || "")}</span><h2>${esc(s.title)}</h2><p>${esc(s.about || "")}</p></div><a class="link-arrow" href="${esc(s.link)}">View all ${ARROW}</a></div>${grid(list).replace('class="grid"', 'class="grid rail"')}</div></section>`;
       }).join("") + TRUST + BULK_CTA;
     },
 
