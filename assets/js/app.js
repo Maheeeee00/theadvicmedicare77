@@ -176,35 +176,93 @@
         <span class="ex">${ex.map(e => `<em>${esc(e)}</em>`).join("")}</span>
         <span class="go">Shop now ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</span></a>`; };
     track.innerHTML = CATS.map((c, i) => tile(c, i, false)).join("") + CATS.map((c, i) => tile(c, i, true)).join("");
+    autoRail(track, { dir: -1, speed: 0.45, prev: $("#catPrev"), next: $("#catNext") });
+  }
+
+  /* Endless auto-scrolling row. The track must hold its items twice.
+     dir -1: items travel left → right.  dir 1: items travel right → left. */
+  function autoRail(track, o) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let paused = false, resumeT = null, raf = null, pos = null;
+    let paused = false, resumeT = null, pos = null;
     const half = () => track.scrollWidth / 2;
-    // start at the middle so it can move left-to-right (content slides towards the right)
-    const init = () => { track.scrollLeft = half(); pos = track.scrollLeft; };
+    const wrapPos = v => { const h = half(); if (v <= 0) return v + h; if (v >= h) return v - h; return v; };
     const loop = () => {
-      if (!paused) {
-        if (pos == null) pos = track.scrollLeft;
-        pos -= 0.45; if (pos <= 0) pos += half();
-        track.scrollLeft = pos;
-      }
-      raf = requestAnimationFrame(loop);
+      if (!paused && half() > track.clientWidth / 2) { pos = wrapPos((pos == null ? track.scrollLeft : pos) + o.dir * o.speed); track.scrollLeft = pos; }
+      requestAnimationFrame(loop);
     };
-    const hold = (ms) => { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(() => { pos = track.scrollLeft; paused = false; }, ms); };
+    const hold = ms => { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(() => { pos = track.scrollLeft; paused = false; }, ms); };
     track.addEventListener("scroll", () => { if (paused) { const h = half(); if (track.scrollLeft < 2) track.scrollLeft += h; else if (track.scrollLeft > h * 1.98) track.scrollLeft -= h; } }, { passive: true });
     ["mouseenter", "focusin", "touchstart"].forEach(ev => track.addEventListener(ev, () => hold(0), { passive: true }));
     ["mouseleave", "focusout", "touchend"].forEach(ev => track.addEventListener(ev, () => hold(2500), { passive: true }));
-    const step = () => (track.querySelector(".ctile")?.offsetWidth || 220) + 20;
-    $("#catPrev").onclick = () => { hold(3500); track.scrollBy({ left: -step() * 2, behavior: "smooth" }); };
-    $("#catNext").onclick = () => { hold(3500); track.scrollBy({ left: step() * 2, behavior: "smooth" }); };
-    // drag with the mouse
+    const step = () => (track.firstElementChild?.offsetWidth || 240) + 20;
+    if (o.prev) o.prev.onclick = () => { hold(3500); track.scrollBy({ left: -step() * 2, behavior: "smooth" }); };
+    if (o.next) o.next.onclick = () => { hold(3500); track.scrollBy({ left: step() * 2, behavior: "smooth" }); };
     let dx = null, sl = 0, moved = false;
-    track.addEventListener("mousedown", e => { dx = e.clientX; sl = track.scrollLeft; moved = false; track.classList.add("drag"); });
+    track.addEventListener("mousedown", e => { dx = e.clientX; sl = track.scrollLeft; moved = false; track.classList.add("drag"); e.preventDefault(); });
     addEventListener("mousemove", e => { if (dx == null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) moved = true; track.scrollLeft = sl - d; });
     addEventListener("mouseup", () => { if (dx == null) return; dx = null; track.classList.remove("drag"); hold(2500); });
-    track.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }, true);
-    requestAnimationFrame(() => { init(); if (!reduce) loop(); });
+    track.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    requestAnimationFrame(() => { track.scrollLeft = o.dir < 0 ? half() : 0; pos = track.scrollLeft; if (!reduce) loop(); });
     document.addEventListener("visibilitychange", () => { if (document.hidden) hold(0); else hold(500); });
   }
+
+  /* ---------- featured products (auto-slides to the right) ---------- */
+  function featured() {
+    const track = $("#featTrack"); if (!track) return;
+    const ids = window.FEATURED && window.FEATURED.length ? window.FEATURED : PRODUCTS.slice(0, 8).map(p => p.id);
+    const list = ids.map(productOf).filter(Boolean).slice(0, 8);
+    const cards = list.map(card).join("");
+    track.innerHTML = cards + cards.replace(/<div class="card">/g, '<div class="card" aria-hidden="true">').replace(/<(a|button) /g, '<$1 tabindex="-1" ');
+    autoRail(track, { dir: -1, speed: 0.4, prev: $("#featPrev"), next: $("#featNext") });
+  }
+
+  /* ---------- collections (slide with arrows) ---------- */
+  function collections() {
+    const track = $("#colTrack"); if (!track) return;
+    const cols = window.HOME_SECTIONS || [];
+    track.innerHTML = cols.map((s, i) => {
+      const items = PRODUCTS.filter(p => s.categories.includes(p.category));
+      const icons = [...new Set(s.categories.map(c => catOf(c)?.icon).filter(Boolean))].concat(items.map(p => p.icon).filter(Boolean));
+      const art = [...new Set(icons)].slice(0, 3);
+      while (art.length < 3 && art.length) art.push(art[0]);
+      return `<a class="col c${i % 5}" href="${esc(s.link)}">
+        <span class="col-art" aria-hidden="true">${art.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</span>
+        <span class="col-body"><span class="col-count">${items.length} products</span><b>${esc(s.title)}</b><span class="col-text">${esc(s.about || "")}</span>
+        <span class="col-go">Explore collection ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></span></a>`;
+    }).join("");
+    const step = () => (track.firstElementChild?.offsetWidth || 300) + 22;
+    const upd = () => { $("#colPrev").disabled = track.scrollLeft < 8; $("#colNext").disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8; };
+    $("#colPrev").onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
+    $("#colNext").onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
+    track.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); upd();
+  }
+
+  /* ---------- customer reviews (two rows, opposite directions) ---------- */
+  function reviews() {
+    const box = $("#reviews"); if (!box) return;
+    const R = (window.REVIEWS || []).filter(r => r && r.text && r.name);
+    const waAsk = waLink(`Assalam o Alaikum ${S.name}, I'd like to share a review:\n\nName:\nCity / hospital:\nRating (1-5):\nReview:`);
+    if (!R.length) {
+      box.innerHTML = `<div class="rv-empty">
+        <span class="rv-stars" aria-hidden="true">${"★".repeat(5)}</span>
+        <h3>Ordered from us?</h3><p>We'd love to hear how our products worked for you. Share your experience and it may be featured here.</p>
+        <a class="btn" href="${waAsk}" target="_blank" rel="noopener">Share your review on WhatsApp</a></div>`;
+      return;
+    }
+    const stars = n => `<span class="rv-stars" aria-label="${n} out of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+    const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    const rcard = (r, hide) => `<figure class="rv"${hide ? ' aria-hidden="true"' : ""}>
+      ${stars(Math.max(1, Math.min(5, r.rating || 5)))}<blockquote>${esc(r.text)}</blockquote>
+      <figcaption><span class="rv-av">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b>${r.role ? `<small>${esc(r.role)}</small>` : ""}</span></figcaption></figure>`;
+    const mid = Math.ceil(R.length / 2);
+    let rows = R.length > 3 ? [R.slice(0, mid), R.slice(mid)] : [R, R.slice().reverse()];
+    rows = rows.map(r => { let x = r.slice(); while (x.length < 4) x = x.concat(r); return x; });
+    box.innerHTML = rows.map((r, i) => `<div class="rv-row" id="rvRow${i}">${r.map(x => rcard(x, false)).join("")}${r.map(x => rcard(x, true)).join("")}</div>`).join("") +
+      `<p class="rv-cta"><a href="${waAsk}" target="_blank" rel="noopener">Share your own review ${ARROW}</a></p>`;
+    autoRail($("#rvRow0"), { dir: -1, speed: 0.35 });
+    autoRail($("#rvRow1"), { dir: 1, speed: 0.35 });
+  }
+
 
   /* ---------- home slideshow ---------- */
   function slideshow() {
@@ -245,11 +303,11 @@
       slideshow();
       const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
       catSlider();
-      const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));
-      $("#brandSections").innerHTML = secs.map((s, i) => {
-        const list = PRODUCTS.filter(p => s.brand ? p.brand === s.brand : s.categories.includes(p.category)).slice(0, 4);
-        return `<section class="${i % 2 ? "alt" : ""}"><div class="wrap"><div class="shead"><div><span class="eyebrow">${esc(s.eyebrow || "")}</span><h2>${esc(s.title)}</h2><p>${esc(s.about || "")}</p></div><a class="link-arrow" href="${esc(s.link)}">View all ${ARROW}</a></div>${grid(list).replace('class="grid"', 'class="grid rail"')}</div></section>`;
-      }).join("") + TRUST + BULK_CTA;
+      featured();
+      collections();
+      reviews();
+      const tb = $("#trustBox"); if (tb) tb.innerHTML = TRUST;
+      const cb = $("#ctaBox"); if (cb) cb.innerHTML = BULK_CTA;
     },
 
     shop() {

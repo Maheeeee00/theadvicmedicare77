@@ -67,6 +67,21 @@ window.HOME_SECTIONS = [
   { title: "Hospital Dresses & Blankets", short: "Hospital Dresses & Blankets", eyebrow: "Staff & patients", about: "Doctor scrubs, lab coats, staff and patient dresses, hospital blankets and curtains.", categories: ["hospital-dresses-blankets"], link: "shop.html?category=hospital-dresses-blankets" }
 ];
 
+/* ---------- FEATURED PRODUCTS ----------
+   The 8 products shown in the "Featured products" slider on the home page (product ids from the list below). */
+window.FEATURED = [
+  "disposable-gown", "disposable-surgical-gown", "surgeon-gown-zeen", "disposable-bedsheet",
+  "bedsheet-cotton", "drape-sheet-absorbent", "c-section-drape-pack", "hospital-blanket"
+];
+
+/* ---------- CUSTOMER REVIEWS ----------
+   Add only real reviews from your customers (with their permission).
+   While this list is empty, the home page shows a "Share your review on WhatsApp" box instead.
+   Format:
+   { name: "Customer name", role: "City or hospital (optional)", rating: 5, text: "What they said." },  */
+window.REVIEWS = [
+];
+
 /* ---------- BRANDS ----------
    logo: path to an image in assets/img (or null to show the brand name)
    color: the colour used for this brand's banner on its page          */

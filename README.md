@@ -43,7 +43,9 @@ Everything is in **`assets/js/config.js`**:
 - **SLIDES:** the banners in the home page slideshow. They change every 5.5 seconds, and customers can also use the arrows, the dots or a swipe.
   - A designed slide has a `title`, `text` and `buttons`. Use `"whatsapp"` as a button link to open WhatsApp.
   - For your own photo banner, put the image in `assets/img/slides/` (about 1600×560 px) and add a slide with `image: "assets/img/slides/your-banner.jpg"`. Leave `title` empty to show the photo alone.
-- **CATEGORIES** and **HOME_SECTIONS:** the product groups, and which of them show on the home page.
+- **FEATURED:** the 8 products in the "Featured products" slider (use the product ids).
+- **REVIEWS:** real customer reviews for the "What our customers say" slider. While it is empty, a "Share your review on WhatsApp" box shows instead.
+- **CATEGORIES** and **HOME_SECTIONS** (the "Our collections" cards): the product groups, and which of them show on the home page.
 - **PRODUCTS:** name, brand, category, price, options (GSM, fabric, colour, size…), description, features and photos.
   - `options: [{ name: "Colour", values: ["Blue", "White"] }]` gives the customer buttons to choose from.
   - `price: null` shows **"Ask for price"**. Put a number, e.g. `price: 1450`, to show the price and cart totals.
