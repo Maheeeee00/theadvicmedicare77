@@ -164,6 +164,45 @@
   const btile = (b, withAbout) => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}${withAbout ? "" : ""}<div class="bt"><span><b>${esc(b.name)}</b><small>${PRODUCTS.filter(p => p.brand === b.id).length} products</small></span><span class="go">${ARROW}</span></div>${withAbout ? `<p>${esc(b.about)}</p>` : ""}</a>`;
 
   /* ---------- pages ---------- */
+  /* ---------- category slider (auto-scrolls left to right, loops) ---------- */
+  function catSlider() {
+    const track = $("#catTiles"); if (!track) return;
+    const tile = (c, i, clone) => { const n = PRODUCTS.filter(p => p.category === c.id).length;
+      return `<a class="ctile" href="shop.html?category=${c.id}" style="--d:${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ""}>
+        <span class="ic"><span class="ring"></span><span class="glow"></span>${ICON[c.icon]}</span>
+        <b>${esc(cname(c))}</b><small>${n} product${n === 1 ? "" : "s"}</small>
+        <span class="go">Shop now ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</span></a>`; };
+    track.innerHTML = CATS.map((c, i) => tile(c, i, false)).join("") + CATS.map((c, i) => tile(c, i, true)).join("");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let paused = false, resumeT = null, raf = null, pos = null;
+    const half = () => track.scrollWidth / 2;
+    // start at the middle so it can move left-to-right (content slides towards the right)
+    const init = () => { track.scrollLeft = half(); pos = track.scrollLeft; };
+    const loop = () => {
+      if (!paused) {
+        if (pos == null) pos = track.scrollLeft;
+        pos -= 0.45; if (pos <= 0) pos += half();
+        track.scrollLeft = pos;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    const hold = (ms) => { paused = true; clearTimeout(resumeT); if (ms) resumeT = setTimeout(() => { pos = track.scrollLeft; paused = false; }, ms); };
+    track.addEventListener("scroll", () => { if (paused) { const h = half(); if (track.scrollLeft < 2) track.scrollLeft += h; else if (track.scrollLeft > h * 1.98) track.scrollLeft -= h; } }, { passive: true });
+    ["mouseenter", "focusin", "touchstart"].forEach(ev => track.addEventListener(ev, () => hold(0), { passive: true }));
+    ["mouseleave", "focusout", "touchend"].forEach(ev => track.addEventListener(ev, () => hold(2500), { passive: true }));
+    const step = () => (track.querySelector(".ctile")?.offsetWidth || 220) + 20;
+    $("#catPrev").onclick = () => { hold(3500); track.scrollBy({ left: -step() * 2, behavior: "smooth" }); };
+    $("#catNext").onclick = () => { hold(3500); track.scrollBy({ left: step() * 2, behavior: "smooth" }); };
+    // drag with the mouse
+    let dx = null, sl = 0, moved = false;
+    track.addEventListener("mousedown", e => { dx = e.clientX; sl = track.scrollLeft; moved = false; track.classList.add("drag"); });
+    addEventListener("mousemove", e => { if (dx == null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) moved = true; track.scrollLeft = sl - d; });
+    addEventListener("mouseup", () => { if (dx == null) return; dx = null; track.classList.remove("drag"); hold(2500); });
+    track.addEventListener("click", e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    requestAnimationFrame(() => { init(); if (!reduce) loop(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) hold(0); else hold(500); });
+  }
+
   /* ---------- home slideshow ---------- */
   function slideshow() {
     const box = $("#heroSlider"); const SL = window.SLIDES || []; if (!box || !SL.length) return;
@@ -202,7 +241,7 @@
     home() {
       slideshow();
       const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
-      $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("");
+      catSlider();
       const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));
       $("#brandSections").innerHTML = secs.map((s, i) => {
         const list = PRODUCTS.filter(p => s.brand ? p.brand === s.brand : s.categories.includes(p.category)).slice(0, 4);
