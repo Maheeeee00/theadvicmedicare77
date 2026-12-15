@@ -168,9 +168,12 @@
   function catSlider() {
     const track = $("#catTiles"); if (!track) return;
     const tile = (c, i, clone) => { const n = PRODUCTS.filter(p => p.category === c.id).length;
+      const ex = PRODUCTS.filter(p => p.category === c.id).slice(0, 2).map(p => p.name.replace(/ – .*/, "").replace(/ \/ .*/, "")).filter((v, j, a) => a.indexOf(v) === j);
       return `<a class="ctile" href="shop.html?category=${c.id}" style="--d:${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ""}>
+        <span class="bd" aria-hidden="true"></span><span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
         <span class="ic"><span class="ring"></span><span class="glow"></span>${ICON[c.icon]}</span>
         <b>${esc(cname(c))}</b><small>${n} product${n === 1 ? "" : "s"}</small>
+        <span class="ex">${ex.map(e => `<em>${esc(e)}</em>`).join("")}</span>
         <span class="go">Shop now ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</span></a>`; };
     track.innerHTML = CATS.map((c, i) => tile(c, i, false)).join("") + CATS.map((c, i) => tile(c, i, true)).join("");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
