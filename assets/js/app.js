@@ -164,8 +164,43 @@
   const btile = (b, withAbout) => `<a class="btile" href="brand.html?id=${b.id}">${bmark(b)}${withAbout ? "" : ""}<div class="bt"><span><b>${esc(b.name)}</b><small>${PRODUCTS.filter(p => p.brand === b.id).length} products</small></span><span class="go">${ARROW}</span></div>${withAbout ? `<p>${esc(b.about)}</p>` : ""}</a>`;
 
   /* ---------- pages ---------- */
+  /* ---------- home slideshow ---------- */
+  function slideshow() {
+    const box = $("#heroSlider"); const SL = window.SLIDES || []; if (!box || !SL.length) return;
+    const btn = ([label, href], i) => { const wa = href === "whatsapp"; return `<a class="btn ${i ? "s2" : "s1"}" href="${wa ? waLink("Assalam o Alaikum " + S.name + ", I'd like a quote.") : esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`; };
+    const art = a => a === "logo" ? `<div class="sart slogo"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"></div>`
+      : Array.isArray(a) ? `<div class="sart icons">${a.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</div>` : "";
+    box.innerHTML = `<div class="strack">${SL.map((s, i) => {
+      const H = i ? "h2" : "h1";
+      const body = s.title ? `<div class="scopy">${s.eyebrow ? `<span class="seye">${esc(s.eyebrow)}</span>` : ""}<${H}>${esc(s.title)}</${H}>${s.text ? `<p>${esc(s.text)}</p>` : ""}${s.buttons ? `<div class="sbtns">${s.buttons.map(btn).join("")}</div>` : ""}</div>` : "";
+      return `<div class="slide t-${esc(s.theme || "navy")}${s.image ? " photo" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SL.length}"${i ? ' aria-hidden="true"' : ""}>
+        ${s.image ? `<img class="sbg" src="${esc(s.image)}" alt="${esc(s.title || s.alt || S.name)}"${i ? ' loading="lazy"' : ""}>` : ""}${body}${s.image ? "" : art(s.art)}</div>`;
+    }).join("")}</div>
+    ${SL.length > 1 ? `<button class="sarrow prev" aria-label="Previous slide">${svg('<path d="M15 6l-6 6 6 6"/>', 22)}</button><button class="sarrow next" aria-label="Next slide">${svg('<path d="M9 6l6 6-6 6"/>', 22)}</button>
+    <div class="sdots">${SL.map((_, i) => `<button aria-label="Go to slide ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("")}</div>` : ""}`;
+    if (SL.length < 2) return;
+    const track = $(".strack", box), dots = [...box.querySelectorAll(".sdots button")], slides = [...box.querySelectorAll(".slide")];
+    let cur = 0, timer = null;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go = n => { cur = (n + SL.length) % SL.length; track.style.transform = `translateX(-${cur * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle("on", i === cur)); slides.forEach((s, i) => s.setAttribute("aria-hidden", i !== cur)); };
+    const play = () => { if (reduce) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 5500); };
+    const stop = () => clearInterval(timer);
+    $(".prev", box).onclick = () => { go(cur - 1); play(); };
+    $(".next", box).onclick = () => { go(cur + 1); play(); };
+    dots.forEach((d, i) => d.onclick = () => { go(i); play(); });
+    box.addEventListener("mouseenter", stop); box.addEventListener("mouseleave", play);
+    box.addEventListener("focusin", stop); box.addEventListener("focusout", play);
+    let x0 = null;
+    box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+    box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); x0 = null; play(); });
+    document.addEventListener("visibilitychange", () => document.hidden ? stop() : play());
+    play();
+  }
+
   const pages = {
     home() {
+      slideshow();
       const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
       $("#catTiles").innerHTML = CATS.map(c => `<a class="ctile" href="shop.html?category=${c.id}"><span class="ic">${ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("");
       const secs = window.HOME_SECTIONS || BRANDS.map(b => ({ title: b.name, eyebrow: "Brand", about: b.about, brand: b.id, link: `brand.html?id=${b.id}` }));

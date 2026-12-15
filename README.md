@@ -40,6 +40,9 @@ Everything is in **`assets/js/config.js`**:
 
 - **STORE:** WhatsApp number (`923001234567` format), phone, email, address, opening hours and social links.
 - **BRANDS:** name, logo, colour and a short description for each brand.
+- **SLIDES:** the banners in the home page slideshow. They change every 5.5 seconds, and customers can also use the arrows, the dots or a swipe.
+  - A designed slide has a `title`, `text` and `buttons`. Use `"whatsapp"` as a button link to open WhatsApp.
+  - For your own photo banner, put the image in `assets/img/slides/` (about 1600×560 px) and add a slide with `image: "assets/img/slides/your-banner.jpg"`. Leave `title` empty to show the photo alone.
 - **CATEGORIES** and **HOME_SECTIONS:** the product groups, and which of them show on the home page.
 - **PRODUCTS:** name, brand, category, price, options (GSM, fabric, colour, size…), description, features and photos.
   - `options: [{ name: "Colour", values: ["Blue", "White"] }]` gives the customer buttons to choose from.

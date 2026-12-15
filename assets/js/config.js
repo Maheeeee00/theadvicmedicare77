@@ -36,6 +36,27 @@ window.CATEGORIES = [
   { id: "hospital-dresses-blankets", name: "Hospital Dresses & Blankets", short: "Dresses & Blankets", icon: "scrub" }
 ];
 
+/* ---------- HOME PAGE SLIDESHOW ----------
+   Each slide is a banner. Two kinds:
+   1. Designed slide: write title, text and buttons; "art" shows the logo or category icons.
+   2. Photo banner: set image to your own banner (e.g. "assets/img/slides/sale.jpg", about 1600×560 px).
+      Text is optional on a photo banner; leave title empty to show the photo alone.
+   theme: "navy" | "blue" | "sky" | "dark"                                        */
+window.SLIDES = [
+  { theme: "navy", eyebrow: "Trusted by surgeons & healthcare professionals",
+    title: "Surgical gowns, drapes & hospital linen", text: "Disposable and reusable supplies for hospitals and clinics, delivered all over Pakistan.",
+    buttons: [["Shop all products", "shop.html"], ["Get a bulk quote", "bulk-orders.html"]], art: "logo" },
+  { theme: "blue", eyebrow: "Disposable & reusable gowns",
+    title: "Gowns from 20 to 70 GSM", text: "Disposable, surgical and reinforced gowns, plus reusable surgeon gowns in PC, cotton and Zeen fabric.",
+    buttons: [["Shop gowns", "shop.html?category=disposable-gowns"], ["Reusable gowns", "shop.html?category=reusable-gowns"]], art: ["surg", "gown"] },
+  { theme: "dark", eyebrow: "Operation theatre",
+    title: "Surgical drape packs & kits", text: "Ready-to-use packs for C-section, orthopedic, ophthalmic, spinal and 11 more procedures.",
+    buttons: [["Shop drape packs", "shop.html?category=surgical-drape-packs"], ["Surgical drapes", "shop.html?category=surgical-drape-sheets"]], art: ["kit", "drape"] },
+  { theme: "sky", eyebrow: "For hospitals & clinics",
+    title: "Made in your custom sizes", text: "All items can be manufactured in customized sizes. Send your list on WhatsApp for a bulk quote.",
+    buttons: [["Request a bulk quote", "bulk-orders.html"], ["WhatsApp us", "whatsapp"]], art: ["sheet", "towel"] }
+];
+
 /* ---------- HOME PAGE PRODUCT SECTIONS ----------
    Each section shows up to 4 products from the listed categories. */
 window.HOME_SECTIONS = [
