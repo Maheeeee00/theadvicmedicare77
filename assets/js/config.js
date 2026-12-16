@@ -8,7 +8,7 @@
 /* ---------- GOOGLE SHEET ----------
    Paste your Apps Script "Web app URL" here to load products, categories, collections,
    reviews and store details from your Google Sheet. Leave it empty to use the lists in this file. */
-window.SHEET_URL = "";
+window.SHEET_URL = "https://script.google.com/macros/s/AKfycbxiwVT8EU6AIDr2NfZpwVvewsBgq0gc4q9En2TCdd-rzHmue8FkrJdZYIrNWqQ7cNbfQw/exec";
 
 window.STORE = {
   name: "Advic Medicare",

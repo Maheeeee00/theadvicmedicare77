@@ -13,6 +13,13 @@ function startStore() {
   const money = n => S.currency + " " + Number(n).toLocaleString("en-PK");
   const priceHTML = p => p.price == null ? `<span class="price ask">Ask for price</span>`
     : `<span class="price">${money(p.price)}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ""}</span>`;
+  /* save a copy of orders / quote requests / messages to the Google Sheet "Orders" tab */
+  const toSheet = (type, data) => {
+    const url = (window.SHEET_URL || "").trim(); if (!url) return;
+    try { fetch(url, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ type, page: location.pathname.replace(/^\//, "") || "index.html" }, data)) }).catch(() => {}); } catch (e) {}
+  };
+  const HONEYPOT = `<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">`;
   const waLink = text => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`;
 
   /* ---------- icons ---------- */
@@ -423,13 +430,15 @@ function startStore() {
             <label class="field">City<input name="city" required autocomplete="address-level2"></label>
             <label class="field">Delivery address<textarea name="address" rows="2" required autocomplete="street-address"></textarea></label>
             <label class="field">Payment<select name="pay"><option>Cash on delivery</option><option>Bank transfer</option><option>JazzCash / Easypaisa</option></select></label>
-            <label class="field">Note (optional)<input name="note"></label>
+            <label class="field">Note (optional)<input name="note"></label>${HONEYPOT}
             <button class="btn wa block" type="submit">${WA_SVG.replace('width="28" height="28"', 'width="20" height="20"')} Place order on WhatsApp</button>
           </form></div>`;
         $("#orderForm").onsubmit = e => {
           e.preventDefault(); const f = new FormData(e.target);
           const lines = items.map(i => { const p = productOf(i.id); return `• ${i.qty} x ${p.name} (${brandOf(p.brand)?.name || ""})${i.size ? " – " + i.size : ""} – ${p.price == null ? "price to confirm" : money(p.price * i.qty)}`; });
           const msg = `Assalam o Alaikum ${S.name}, I want to place an order:\n\n${lines.join("\n")}\n\nSubtotal: ${allPriced ? money(sub) : "to confirm"}\n\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\nCity: ${f.get("city")}\nAddress: ${f.get("address")}\nPayment: ${f.get("pay")}${f.get("note") ? "\nNote: " + f.get("note") : ""}`;
+          toSheet("order", { name: f.get("name"), phone: f.get("phone"), city: f.get("city"), address: f.get("address"), items: lines.join("\n"),
+            subtotal: allPriced ? money(sub) : "To be confirmed", payment: f.get("pay"), note: f.get("note"), website: f.get("website") });
           window.open(waLink(msg), "_blank");
         };
       };
@@ -447,6 +456,8 @@ function startStore() {
     bulk() {
       $("#bulkForm").onsubmit = e => {
         e.preventDefault(); const f = new FormData(e.target);
+        toSheet("quote", { name: f.get("name"), phone: f.get("phone"), city: f.get("city"), address: f.get("org") + (f.get("email") ? " · " + f.get("email") : ""),
+          items: f.get("items"), note: f.get("date") ? "Needed by " + f.get("date") : "", website: f.get("website") });
         window.open(waLink(`Bulk quote request – ${S.name}\n\nName: ${f.get("name")}\nHospital / organisation: ${f.get("org")}\nCity: ${f.get("city")}\nPhone: ${f.get("phone")}\nEmail: ${f.get("email") || "-"}\nNeeded by: ${f.get("date") || "-"}\n\nProducts & quantities:\n${f.get("items")}`), "_blank");
       };
     },
@@ -461,6 +472,7 @@ function startStore() {
       const map = $("#mapBox"); if (map) map.innerHTML = `<iframe title="Map to ${esc(S.name)}" src="https://www.google.com/maps?q=${encodeURIComponent(S.address)}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
       $("#contactForm").onsubmit = e => {
         e.preventDefault(); const f = new FormData(e.target);
+        toSheet("contact", { name: f.get("name"), phone: f.get("phone"), note: f.get("msg"), website: f.get("website") });
         window.open(waLink(`Message from website\nName: ${f.get("name")}\nPhone: ${f.get("phone")}\n\n${f.get("msg")}`), "_blank");
       };
     }
@@ -469,6 +481,7 @@ function startStore() {
   /* fill any element marked data-store="phone|email|address|hours|name" */
   function fillStore() { document.querySelectorAll("[data-store]").forEach(el => el.textContent = S[el.dataset.store] || ""); }
 
+  document.querySelectorAll("#bulkForm, #contactForm").forEach(f => f.insertAdjacentHTML("beforeend", HONEYPOT));
   header(); footer(); fillStore(); updateCount();
   const run = pages[document.body.dataset.page]; if (run) run();
 }

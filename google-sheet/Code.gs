@@ -10,6 +10,12 @@
  *     Click Deploy and copy the "Web app URL".
  *  4. Send that URL to your developer (or paste it into SHEET_URL in assets/js/config.js).
  *
+ * UPDATING THIS SCRIPT LATER (keeps the same link):
+ *  Paste the new code → Save → Deploy → Manage deployments → ✏️ Edit → Version: "New version" → Deploy.
+ *
+ * ORDERS: every cart order, bulk quote request and contact message from the website is also saved
+ * as a new row on the "Orders" tab (the tab is created automatically with the first order).
+ *
  * After that, edit products in the sheet. The website picks up changes within about 5 minutes.
  * Use Advic Store → "Publish changes now" to update straight away.
  */
@@ -20,7 +26,8 @@ const TABS = {
   Categories:  ["Order", "ID", "Name", "Short name", "Icon"],
   Collections: ["Order", "Title", "Short title", "Small label", "Description", "Category IDs", "Link"],
   Brands:      ["ID", "Name", "Logo", "Colour", "About"],
-  Reviews:     ["Show on site", "Customer name", "City / hospital", "Rating (1-5)", "Review"]
+  Reviews:     ["Show on site", "Customer name", "City / hospital", "Rating (1-5)", "Review"],
+  Orders:      ["Received", "Type", "Status", "Name", "Phone", "City", "Address / Organisation", "Items", "Subtotal", "Payment", "Note", "Page"]
 };
 const NOTES = {
   Options: 'Choices the customer picks. Write: Name = value, value; Name = value. Example: GSM = 30 GSM, 40 GSM; Colour = Blue, White',
@@ -1241,6 +1248,31 @@ function buildFeed_() {
   });
   return { updated: new Date().toISOString(), store, categories, collections, brands, featured, reviews, products };
 }
+
+/* ---------------- orders from the website ---------------- */
+const ORDER_TYPES = { order: "Order", quote: "Bulk quote", contact: "Message" };
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const type = ORDER_TYPES[d.type];
+    const cut = (v, n) => str_(v).replace(/^[=+\-@]/, "'$&").slice(0, n || 500);   // stop formulas being injected
+    if (!type || d.website) return json_({ ok: false });                          // "website" is a hidden spam trap
+    if (!str_(d.name) || !str_(d.phone)) return json_({ ok: false });
+    lock.waitLock(10000);
+    const ss = SpreadsheetApp.getActive();
+    let sh = ss.getSheetByName("Orders");
+    if (!sh) { write_("Orders", []); sh = ss.getSheetByName("Orders"); sh.setTabColor("#1DA851"); }
+    sh.appendRow([new Date(), type, "New", cut(d.name, 120), cut(d.phone, 40), cut(d.city, 80), cut(d.address, 400),
+                  cut(d.items, 3000), cut(d.subtotal, 60), cut(d.payment, 60), cut(d.note, 1000), cut(d.page, 200)]);
+    return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false });
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ---------------- photos from a Drive folder ---------------- */
 /* Name each photo after the product ID: disposable-gown-1.jpg, disposable-gown-2.jpg …
