@@ -235,6 +235,10 @@ const SEED = {
     "Single use",
     "Customized sizes available",
     "Bulk supply for hospitals"
+   ],
+   "images": [
+    "assets/img/products/disposable-gown-1.jpg",
+    "assets/img/products/disposable-gown-2.jpg"
    ]
   },
   {
@@ -258,6 +262,11 @@ const SEED = {
     "40 / 50 GSM",
     "Single use",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/disposable-surgical-gown-1.jpg",
+    "assets/img/products/disposable-surgical-gown-2.jpg",
+    "assets/img/products/disposable-surgical-gown-3.jpg"
    ]
   },
   {
@@ -281,6 +290,10 @@ const SEED = {
     "Reinforced",
     "Single use",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/reinforced-surgical-gown-1.jpg",
+    "assets/img/products/reinforced-surgical-gown-2.jpg"
    ]
   },
   {
@@ -305,6 +318,9 @@ const SEED = {
     "Green or blue",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/surgeon-gown-pc-1.jpg"
    ]
   },
   {
@@ -329,6 +345,10 @@ const SEED = {
     "Green or blue",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/surgeon-gown-cotton-1.jpg",
+    "assets/img/products/surgeon-gown-cotton-2.jpg"
    ]
   },
   {
@@ -353,6 +373,9 @@ const SEED = {
     "Green or blue",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/surgeon-gown-zeen-1.jpg"
    ]
   },
   {
@@ -386,6 +409,11 @@ const SEED = {
     "30 / 40 / 50 GSM",
     "Blue or white",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/disposable-bedsheet-1.jpg",
+    "assets/img/products/disposable-bedsheet-2.jpg",
+    "assets/img/products/disposable-bedsheet-3.jpg"
    ]
   },
   {
@@ -410,6 +438,9 @@ const SEED = {
     "Blue or white",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/bedsheet-pc-1.jpg"
    ]
   },
   {
@@ -434,6 +465,10 @@ const SEED = {
     "Blue or white",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/bedsheet-pc-1.jpg",
+    "assets/img/products/bedsheet-cotton-2.jpg"
    ]
   },
   {
@@ -458,6 +493,9 @@ const SEED = {
     "Blue or white",
     "Reusable and washable",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/bedsheet-pc-1.jpg"
    ]
   },
   {
@@ -490,6 +528,10 @@ const SEED = {
     "Medical blue",
     "75×90, 100×100, 100×150, 150×250 cm",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/drape-sheet-non-woven-1.jpg",
+    "assets/img/products/drape-sheet-non-woven-2.jpg"
    ]
   },
   {
@@ -522,6 +564,10 @@ const SEED = {
     "Medical blue",
     "75×90, 100×100, 100×150, 150×250 cm",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/drape-sheet-absorbent-1.jpg",
+    "assets/img/products/drape-sheet-absorbent-2.jpg"
    ]
   },
   {
@@ -555,6 +601,10 @@ const SEED = {
     "Green or blue",
     "75×90, 100×100, 100×150, 150×250 cm",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/ot-towel-zeen-1.jpg",
+    "assets/img/products/ot-towel-zeen-2.jpg"
    ]
   },
   {
@@ -580,6 +630,10 @@ const SEED = {
     "Disposable",
     "60×60, 75×90, 100×100, 100×150 cm",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/eye-drape-disposable-1.jpg",
+    "assets/img/products/eye-drape-disposable-2.jpg"
    ]
   },
   {
@@ -619,6 +673,10 @@ const SEED = {
     "70 GSM absorbent",
     "Also in reusable hospital linen fabric",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/c-section-drape-1.jpg",
+    "assets/img/products/c-section-drape-2.jpg"
    ]
   },
   {
@@ -643,6 +701,11 @@ const SEED = {
     "Absorbent",
     "Also in reusable hospital linen fabric",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/pcnl-drape-1.jpg",
+    "assets/img/products/pcnl-drape-2.jpg",
+    "assets/img/products/pcnl-drape-3.jpg"
    ]
   },
   {
@@ -691,6 +754,10 @@ const SEED = {
     "Absorbent",
     "Also in reusable hospital linen fabric",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/laparotomy-drape-1.jpg",
+    "assets/img/products/laparotomy-drape-2.jpg"
    ]
   },
   {
@@ -739,6 +806,9 @@ const SEED = {
     "Absorbent",
     "Also in reusable hospital linen fabric",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/u-drape-1.jpg"
    ]
   },
   {
@@ -804,6 +874,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/c-section-drape-pack-1.jpg"
    ]
   },
   {
@@ -821,6 +894,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/normal-delivery-drape-pack-1.jpg"
    ]
   },
   {
@@ -838,6 +914,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/orthopedic-drape-pack-1.jpg"
    ]
   },
   {
@@ -855,6 +934,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/angiography-drape-pack-1.jpg"
    ]
   },
   {
@@ -889,6 +971,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/general-surgery-drape-pack-1.jpg"
    ]
   },
   {
@@ -923,6 +1008,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/turp-drape-pack-1.jpg"
    ]
   },
   {
@@ -957,6 +1045,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/arthroscopy-drape-pack-1.jpg"
    ]
   },
   {
@@ -974,6 +1065,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/under-buttock-drape-drape-pack-1.jpg"
    ]
   },
   {
@@ -991,6 +1085,9 @@ const SEED = {
     "Ready-to-use pack",
     "Custom kits on request",
     "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/eye-surgery-drape-pack-1.jpg"
    ]
   },
   {
@@ -1045,6 +1142,251 @@ const SEED = {
    ]
   },
   {
+   "id": "drape-sheet-adhesive",
+   "name": "Disposable Drape Sheet with Adhesive Tape",
+   "brand": "am-surgical",
+   "category": "drape-sheets-absorbent",
+   "price": null,
+   "icon": "drape",
+   "tag": "New",
+   "options": [
+    {
+     "name": "Size",
+     "values": [
+      "75×90 cm",
+      "100×100 cm",
+      "100×150 cm",
+      "150×250 cm"
+     ]
+    }
+   ],
+   "description": "Disposable drape sheet with adhesive tape, made of hydrophilic absorbent fabric with a water-resistant PE coated film.",
+   "features": [
+    "With adhesive tape",
+    "Hydrophilic absorbent fabric",
+    "PE coated film (water resistant)",
+    "75×90, 100×100, 100×150, 150×250 cm",
+    "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/drape-sheet-adhesive-1.jpg"
+   ]
+  },
+  {
+   "id": "hospital-mattress-cover",
+   "name": "Hospital Mattress Cover – Parachute Fabric",
+   "brand": "am-surgical",
+   "category": "reusable-bedsheets",
+   "price": null,
+   "icon": "sheet",
+   "tag": "New",
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Medical Blue",
+      "Maroon",
+      "Black",
+      "Green"
+     ]
+    }
+   ],
+   "description": "Water-resistant hospital mattress cover in parachute fabric, for better hygiene and a longer mattress life.",
+   "features": [
+    "Parachute fabric, water resistant",
+    "Easy to wipe clean",
+    "Protects the mattress",
+    "Medical blue, maroon, black or green",
+    "Customized sizes available"
+   ],
+   "images": [
+    "assets/img/products/hospital-mattress-cover-1.jpg"
+   ]
+  },
+  {
+   "id": "surgical-apron",
+   "name": "Surgical Apron – Parachute Fabric",
+   "brand": "am-surgical",
+   "category": "hospital-dresses-blankets",
+   "price": null,
+   "icon": "scrub",
+   "tag": "New",
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      "Medical Blue",
+      "Maroon",
+      "Red",
+      "Green"
+     ]
+    }
+   ],
+   "description": "Water-resistant surgical apron in parachute fabric. Easy to wipe clean and reusable.",
+   "features": [
+    "Parachute fabric, water resistant",
+    "Wipeable surface, easy to clean",
+    "Reusable",
+    "Medical blue, maroon, red or green"
+   ],
+   "images": [
+    "assets/img/products/surgical-apron-1.jpg"
+   ]
+  },
+  {
+   "id": "welcome-pack",
+   "name": "Non-Sterile Welcome Pack (Patient Kit)",
+   "brand": "am-surgical",
+   "category": "hospital-dresses-blankets",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable non-sterile welcome pack for admitted patients, with patient gown, cap, slippers, pillow cover and an elastic-edge bed cover.",
+   "features": [
+    "Patient gown (short sleeve)",
+    "Cap and slippers",
+    "Pillow cover and bed cover with elastic edges",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/welcome-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "gynaecology-cystoscopy-drape-pack",
+   "name": "Gynaecology / Cystoscopy Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile gynaecology / cystoscopy pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/gynaecology-cystoscopy-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "hip-drape-pack",
+   "name": "HIP Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile hip surgery pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/hip-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "lithotomy-gynaecology-drape-pack",
+   "name": "Lithotomy Gynaecology Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile lithotomy gynaecology pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/lithotomy-gynaecology-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "laparoscopy-drape-pack",
+   "name": "Laparoscopy Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile laparoscopy pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/laparoscopy-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "delivery-with-pouch-drape-pack",
+   "name": "Delivery Drape Pack with Pouch",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile delivery pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/delivery-with-pouch-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "by-pass-drape-pack",
+   "name": "By-Pass Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile by-pass (cardiac) pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/by-pass-drape-pack-1.jpg"
+   ]
+  },
+  {
+   "id": "ent-drape-pack",
+   "name": "ENT Drape Pack / Kit",
+   "brand": "am-surgical",
+   "category": "surgical-drape-packs",
+   "price": null,
+   "icon": "kit",
+   "tag": "",
+   "options": [],
+   "description": "Disposable sterile E.N.T. pack. The photo lists everything in the pack. Contents can be customized on request.",
+   "features": [
+    "Disposable and sterile",
+    "Full pack contents shown in the photo",
+    "Contents can be customized on request"
+   ],
+   "images": [
+    "assets/img/products/ent-drape-pack-1.jpg"
+   ]
+  },
+  {
    "id": "doctor-scrubs",
    "name": "Doctor Scrubs",
    "brand": "am-surgical",
@@ -1057,6 +1399,9 @@ const SEED = {
     "For doctors and OT staff",
     "Customized sizes available",
     "Bulk orders welcome"
+   ],
+   "images": [
+    "assets/img/products/doctor-scrubs-1.jpg"
    ]
   },
   {
@@ -1126,6 +1471,11 @@ const SEED = {
     "Red, blue or grey",
     "Customized sizes available",
     "Bulk orders welcome"
+   ],
+   "images": [
+    "assets/img/products/hospital-blanket-1.jpg",
+    "assets/img/products/hospital-blanket-2.jpg",
+    "assets/img/products/hospital-blanket-3.jpg"
    ]
   },
   {
@@ -1153,6 +1503,7 @@ function onOpen() {
     .addItem("Publish changes now", "publishNow")
     .addItem("Link photos from Drive folder", "linkPhotos")
     .addItem("Show website feed link", "showFeedLink")
+    .addItem("Add photos & new products (16 Dec)", "addPhotosAndNewProducts")
     .addToUi();
 }
 
@@ -1303,6 +1654,38 @@ function linkPhotos() {
   });
   publishNow();
   ui.alert(linked + " products now have photos.");
+}
+
+/* ---------------- one-time update: photos + new products (16 Dec 2026) ----------------
+   Fills the Images column for products that have no photo yet and adds products that are missing.
+   Safe to run more than once: it never overwrites photos you set yourself or duplicates products. */
+function addPhotosAndNewProducts() {
+  const sh = SpreadsheetApp.getActive().getSheetByName("Products");
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const col = n => head.indexOf(n);
+  const last = sh.getLastRow();
+  const data = last > 1 ? sh.getRange(2, 1, last - 1, head.length).getValues() : [];
+  const have = {}; data.forEach((r, i) => have[str_(r[col("ID")])] = i);
+  const byId = {}; SEED.products.forEach(p => byId[p.id] = p);
+  let photos = 0, added = 0;
+  Object.keys(byId).forEach(id => {
+    const p = byId[id], imgs = (p.images || []).join("\n");
+    if (id in have) {
+      const i = have[id];
+      if (imgs && !str_(data[i][col("Images")])) { sh.getRange(i + 2, col("Images") + 1).setValue(imgs); photos++; }
+    } else {
+      const optsToText = (p.options || []).filter(o => o.values && o.values.length).map(o => o.name + " = " + o.values.join(", ")).join("; ");
+      const row = head.map(h => ({ "Show on site": true, "Featured": false, "Order": sh.getLastRow(), "ID": p.id, "Name": p.name, "Category ID": p.category,
+        "Brand ID": p.brand, "Price (Rs)": p.price == null ? "" : p.price, "Old price (Rs)": p.oldPrice || "", "Tag": p.tag || "", "Icon": p.icon || "",
+        "Options": optsToText, "Description": p.description || "", "Features": (p.features || []).join("; "), "Images": imgs })[h] ?? "");
+      sh.appendRow(row);
+      sh.getRange(sh.getLastRow(), col("Show on site") + 1, 1, 2).insertCheckboxes();
+      sh.getRange(sh.getLastRow(), col("Show on site") + 1).setValue(true);
+      added++; if (imgs) photos++;
+    }
+  });
+  publishNow();
+  Logger.log(photos + " products got photos, " + added + " new products added.");
 }
 
 function showFeedLink() {

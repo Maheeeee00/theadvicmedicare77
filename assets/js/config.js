@@ -214,6 +214,19 @@ window.PRODUCTS = [
     features: [`For ${proc}`, "Ready-to-use pack", "Custom kits on request", CUSTOM]
   })),
 
+  /* NEW PRODUCTS FROM PRODUCT POSTERS */
+  {"id": "drape-sheet-adhesive", "name": "Disposable Drape Sheet with Adhesive Tape", "brand": "am-surgical", "category": "drape-sheets-absorbent", "price": null, "icon": "drape", "tag": "New", "options": [{"name": "Size", "values": ["75×90 cm", "100×100 cm", "100×150 cm", "150×250 cm"]}], "description": "Disposable drape sheet with adhesive tape, made of hydrophilic absorbent fabric with a water-resistant PE coated film.", "features": ["With adhesive tape", "Hydrophilic absorbent fabric", "PE coated film (water resistant)", "75×90, 100×100, 100×150, 150×250 cm", "Customized sizes available"]},
+  {"id": "hospital-mattress-cover", "name": "Hospital Mattress Cover – Parachute Fabric", "brand": "am-surgical", "category": "reusable-bedsheets", "price": null, "icon": "sheet", "tag": "New", "options": [{"name": "Colour", "values": ["Medical Blue", "Maroon", "Black", "Green"]}], "description": "Water-resistant hospital mattress cover in parachute fabric, for better hygiene and a longer mattress life.", "features": ["Parachute fabric, water resistant", "Easy to wipe clean", "Protects the mattress", "Medical blue, maroon, black or green", "Customized sizes available"]},
+  {"id": "surgical-apron", "name": "Surgical Apron – Parachute Fabric", "brand": "am-surgical", "category": "hospital-dresses-blankets", "price": null, "icon": "scrub", "tag": "New", "options": [{"name": "Colour", "values": ["Medical Blue", "Maroon", "Red", "Green"]}], "description": "Water-resistant surgical apron in parachute fabric. Easy to wipe clean and reusable.", "features": ["Parachute fabric, water resistant", "Wipeable surface, easy to clean", "Reusable", "Medical blue, maroon, red or green"]},
+  {"id": "welcome-pack", "name": "Non-Sterile Welcome Pack (Patient Kit)", "brand": "am-surgical", "category": "hospital-dresses-blankets", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable non-sterile welcome pack for admitted patients, with patient gown, cap, slippers, pillow cover and an elastic-edge bed cover.", "features": ["Patient gown (short sleeve)", "Cap and slippers", "Pillow cover and bed cover with elastic edges", "Contents can be customized on request"]},
+  {"id": "gynaecology-cystoscopy-drape-pack", "name": "Gynaecology / Cystoscopy Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile gynaecology / cystoscopy pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "hip-drape-pack", "name": "HIP Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile hip surgery pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "lithotomy-gynaecology-drape-pack", "name": "Lithotomy Gynaecology Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile lithotomy gynaecology pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "laparoscopy-drape-pack", "name": "Laparoscopy Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile laparoscopy pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "delivery-with-pouch-drape-pack", "name": "Delivery Drape Pack with Pouch", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile delivery pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "by-pass-drape-pack", "name": "By-Pass Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile by-pass (cardiac) pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+  {"id": "ent-drape-pack", "name": "ENT Drape Pack / Kit", "brand": "am-surgical", "category": "surgical-drape-packs", "price": null, "icon": "kit", "tag": "", "options": [], "description": "Disposable sterile E.N.T. pack. The photo lists everything in the pack. Contents can be customized on request.", "features": ["Disposable and sterile", "Full pack contents shown in the photo", "Contents can be customized on request"]},
+
   /* 11. HOSPITAL DRESSES & BLANKETS */
   { id: "doctor-scrubs", name: "Doctor Scrubs", brand: B, category: "hospital-dresses-blankets", price: null, icon: "scrub", options: [],
     description: "Scrub suits for doctors and theatre staff.", features: ["For doctors and OT staff", CUSTOM, "Bulk orders welcome"] },
@@ -229,3 +242,147 @@ window.PRODUCTS = [
   { id: "hospital-curtains", name: "Hospital Curtains", brand: B, category: "hospital-dresses-blankets", price: null, icon: "curtain", options: [],
     description: "Curtains for hospital wards, rooms and examination areas.", features: ["Wards, rooms and exam areas", "Made to your size", "Bulk orders welcome"] }
 ];
+
+/* ---------- PRODUCT PHOTOS ----------
+   Photos in assets/img/products/, listed by product id. The first photo is the main one. */
+window.PRODUCT_PHOTOS = {
+ "disposable-gown": [
+  "assets/img/products/disposable-gown-1.jpg",
+  "assets/img/products/disposable-gown-2.jpg"
+ ],
+ "disposable-surgical-gown": [
+  "assets/img/products/disposable-surgical-gown-1.jpg",
+  "assets/img/products/disposable-surgical-gown-2.jpg",
+  "assets/img/products/disposable-surgical-gown-3.jpg"
+ ],
+ "reinforced-surgical-gown": [
+  "assets/img/products/reinforced-surgical-gown-1.jpg",
+  "assets/img/products/reinforced-surgical-gown-2.jpg"
+ ],
+ "surgeon-gown-pc": [
+  "assets/img/products/surgeon-gown-pc-1.jpg"
+ ],
+ "surgeon-gown-cotton": [
+  "assets/img/products/surgeon-gown-cotton-1.jpg",
+  "assets/img/products/surgeon-gown-cotton-2.jpg"
+ ],
+ "surgeon-gown-zeen": [
+  "assets/img/products/surgeon-gown-zeen-1.jpg"
+ ],
+ "disposable-bedsheet": [
+  "assets/img/products/disposable-bedsheet-1.jpg",
+  "assets/img/products/disposable-bedsheet-2.jpg",
+  "assets/img/products/disposable-bedsheet-3.jpg"
+ ],
+ "bedsheet-pc": [
+  "assets/img/products/bedsheet-pc-1.jpg"
+ ],
+ "bedsheet-cotton": [
+  "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-cotton-2.jpg"
+ ],
+ "bedsheet-zeen": [
+  "assets/img/products/bedsheet-pc-1.jpg"
+ ],
+ "drape-sheet-non-woven": [
+  "assets/img/products/drape-sheet-non-woven-1.jpg",
+  "assets/img/products/drape-sheet-non-woven-2.jpg"
+ ],
+ "drape-sheet-absorbent": [
+  "assets/img/products/drape-sheet-absorbent-1.jpg",
+  "assets/img/products/drape-sheet-absorbent-2.jpg"
+ ],
+ "drape-sheet-adhesive": [
+  "assets/img/products/drape-sheet-adhesive-1.jpg"
+ ],
+ "ot-towel-zeen": [
+  "assets/img/products/ot-towel-zeen-1.jpg",
+  "assets/img/products/ot-towel-zeen-2.jpg"
+ ],
+ "eye-drape-disposable": [
+  "assets/img/products/eye-drape-disposable-1.jpg",
+  "assets/img/products/eye-drape-disposable-2.jpg"
+ ],
+ "c-section-drape": [
+  "assets/img/products/c-section-drape-1.jpg",
+  "assets/img/products/c-section-drape-2.jpg"
+ ],
+ "pcnl-drape": [
+  "assets/img/products/pcnl-drape-1.jpg",
+  "assets/img/products/pcnl-drape-2.jpg",
+  "assets/img/products/pcnl-drape-3.jpg"
+ ],
+ "laparotomy-drape": [
+  "assets/img/products/laparotomy-drape-1.jpg",
+  "assets/img/products/laparotomy-drape-2.jpg"
+ ],
+ "u-drape": [
+  "assets/img/products/u-drape-1.jpg"
+ ],
+ "c-section-drape-pack": [
+  "assets/img/products/c-section-drape-pack-1.jpg"
+ ],
+ "orthopedic-drape-pack": [
+  "assets/img/products/orthopedic-drape-pack-1.jpg"
+ ],
+ "angiography-drape-pack": [
+  "assets/img/products/angiography-drape-pack-1.jpg"
+ ],
+ "arthroscopy-drape-pack": [
+  "assets/img/products/arthroscopy-drape-pack-1.jpg"
+ ],
+ "general-surgery-drape-pack": [
+  "assets/img/products/general-surgery-drape-pack-1.jpg"
+ ],
+ "normal-delivery-drape-pack": [
+  "assets/img/products/normal-delivery-drape-pack-1.jpg"
+ ],
+ "turp-drape-pack": [
+  "assets/img/products/turp-drape-pack-1.jpg"
+ ],
+ "eye-surgery-drape-pack": [
+  "assets/img/products/eye-surgery-drape-pack-1.jpg"
+ ],
+ "under-buttock-drape-drape-pack": [
+  "assets/img/products/under-buttock-drape-drape-pack-1.jpg"
+ ],
+ "gynaecology-cystoscopy-drape-pack": [
+  "assets/img/products/gynaecology-cystoscopy-drape-pack-1.jpg"
+ ],
+ "hip-drape-pack": [
+  "assets/img/products/hip-drape-pack-1.jpg"
+ ],
+ "lithotomy-gynaecology-drape-pack": [
+  "assets/img/products/lithotomy-gynaecology-drape-pack-1.jpg"
+ ],
+ "laparoscopy-drape-pack": [
+  "assets/img/products/laparoscopy-drape-pack-1.jpg"
+ ],
+ "delivery-with-pouch-drape-pack": [
+  "assets/img/products/delivery-with-pouch-drape-pack-1.jpg"
+ ],
+ "by-pass-drape-pack": [
+  "assets/img/products/by-pass-drape-pack-1.jpg"
+ ],
+ "ent-drape-pack": [
+  "assets/img/products/ent-drape-pack-1.jpg"
+ ],
+ "welcome-pack": [
+  "assets/img/products/welcome-pack-1.jpg"
+ ],
+ "doctor-scrubs": [
+  "assets/img/products/doctor-scrubs-1.jpg"
+ ],
+ "hospital-blanket": [
+  "assets/img/products/hospital-blanket-1.jpg",
+  "assets/img/products/hospital-blanket-2.jpg",
+  "assets/img/products/hospital-blanket-3.jpg"
+ ],
+ "surgical-apron": [
+  "assets/img/products/surgical-apron-1.jpg"
+ ],
+ "hospital-mattress-cover": [
+  "assets/img/products/hospital-mattress-cover-1.jpg"
+ ]
+};
+window.PRODUCTS.forEach(p => { if ((!p.images || !p.images.length) && window.PRODUCT_PHOTOS[p.id]) p.images = window.PRODUCT_PHOTOS[p.id]; });
