@@ -34,7 +34,22 @@ Every brand and product gets its own page automatically from the list in `assets
 
 The bulk quote form, the contact form and the green WhatsApp button also send to your WhatsApp.
 
-## Change store details, brands and products
+## Manage products from Google Sheets (recommended)
+
+The script in `google-sheet/Code.gs` turns a Google Sheet into the product list for this website.
+
+1. Open your Google Sheet → **Extensions → Apps Script**. Delete what's there, paste all of `google-sheet/Code.gs`, click **Save**.
+2. Reload the sheet. Click the new menu **Advic Store → 1. Set up sheet (first time)** and allow access. The tabs Products, Categories, Collections, Brands, Reviews and Settings are created with all current products.
+3. In Apps Script: **Deploy → New deployment → Web app**. Execute as **Me**, Who has access **Anyone**. Click Deploy and copy the **Web app URL**.
+4. Paste that URL into `window.SHEET_URL` in `assets/js/config.js`, then push to GitHub.
+
+Now edit the sheet: tick or untick **Show on site**, change prices, add products or reviews. The website updates within about 5 minutes (or straight away with **Advic Store → Publish changes now**). If the sheet can't be reached, the site uses the list in `config.js`.
+
+**Photos from Google Drive:** name each photo after the product ID (`disposable-gown-1.jpg`, `disposable-gown-2.jpg`…), put them in one Drive folder, paste the folder ID on the Settings tab next to `photosFolderId`, then run **Advic Store → Link photos from Drive folder**.
+
+If you change `Code.gs` later, use **Deploy → Manage deployments → Edit → Version: New version** so the same link keeps working.
+
+## Change store details, brands and products (without the sheet)
 
 Everything is in **`assets/js/config.js`**:
 

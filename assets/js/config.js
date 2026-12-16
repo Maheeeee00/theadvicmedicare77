@@ -5,6 +5,11 @@
    updates the live site.
    ===================================================================== */
 
+/* ---------- GOOGLE SHEET ----------
+   Paste your Apps Script "Web app URL" here to load products, categories, collections,
+   reviews and store details from your Google Sheet. Leave it empty to use the lists in this file. */
+window.SHEET_URL = "";
+
 window.STORE = {
   name: "Advic Medicare",
   tagline: "Care you can trust",

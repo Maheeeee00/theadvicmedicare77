@@ -1,6 +1,6 @@
 /* Advic Medicare – store logic (header, footer, cart, pages).
    Store details, brands and products live in config.js. */
-(function () {
+function startStore() {
   "use strict";
   const S = window.STORE, BRANDS = window.BRANDS, CATS = window.CATEGORIES, PRODUCTS = window.PRODUCTS;
   const $ = (s, r = document) => r.querySelector(s);
@@ -471,4 +471,47 @@
 
   header(); footer(); fillStore(); updateCount();
   const run = pages[document.body.dataset.page]; if (run) run();
+}
+
+/* ---------- load products from the Google Sheet (if SHEET_URL is set in config.js) ----------
+   Uses a saved copy for instant pages, refreshes it in the background,
+   and falls back to the list in config.js if the sheet can't be reached. */
+(function loadStoreData() {
+  const URL_ = (window.SHEET_URL || "").trim();
+  const KEY = "advic-sheet-v1";
+  const apply = d => {
+    if (!d || !Array.isArray(d.products) || !d.products.length) return false;
+    if (d.store) window.STORE = Object.assign({}, window.STORE, Object.fromEntries(Object.entries(d.store).filter(([, v]) => v !== "")));
+    if (d.store && "email" in d.store) window.STORE.email = d.store.email;
+    if (d.store && "hours" in d.store) window.STORE.hours = d.store.hours;
+    if (d.categories && d.categories.length) window.CATEGORIES = d.categories;
+    if (d.collections && d.collections.length) window.HOME_SECTIONS = d.collections;
+    if (d.brands && d.brands.length) window.BRANDS = d.brands;
+    window.FEATURED = d.featured || [];
+    window.REVIEWS = d.reviews || [];
+    window.PRODUCTS = d.products;
+    return true;
+  };
+  let started = false;
+  const start = () => { if (started) return; started = true; startStore(); };
+  if (!URL_) { start(); return; }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  const fresh = saved && Date.now() - saved.t < 10 * 60 * 1000;
+  if (saved && apply(saved.d)) {
+    start();                                   // show the saved copy straight away
+    if (fresh) return;
+  }
+  const ctrl = window.AbortController ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); start(); }, 6000);
+  fetch(URL_, { signal: ctrl && ctrl.signal, cache: "no-store" })
+    .then(r => r.json())
+    .then(d => {
+      clearTimeout(timer);
+      const changed = !saved || JSON.stringify(saved.d.products) !== JSON.stringify(d.products) || JSON.stringify(saved.d.store) !== JSON.stringify(d.store);
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+      if (!started) { apply(d); start(); }
+      else if (changed && !sessionStorage.getItem("advic-reloaded")) { try { sessionStorage.setItem("advic-reloaded", "1"); } catch (e) {} location.reload(); }
+    })
+    .catch(() => { clearTimeout(timer); start(); });
 })();
