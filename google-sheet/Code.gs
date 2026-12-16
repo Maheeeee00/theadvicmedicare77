@@ -1156,11 +1156,13 @@ function onOpen() {
     .addToUi();
 }
 
+function ui_() { try { return SpreadsheetApp.getUi(); } catch (e) { return null; } }   // null when run from the script editor
+
 function setupSheet() {
-  const ui = SpreadsheetApp.getUi();
+  const ui = ui_();
   const ss = SpreadsheetApp.getActive();
   const hasData = ss.getSheetByName("Products") && ss.getSheetByName("Products").getLastRow() > 1;
-  if (hasData && ui.alert("The Products tab already has data. Replace ALL tabs with the original product list?", ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  if (hasData && (!ui || ui.alert("The Products tab already has data. Replace ALL tabs with the original product list?", ui.ButtonSet.YES_NO) !== ui.Button.YES)) { Logger.log("Products tab already has data – nothing changed."); return; }
 
   const S = SEED;
   const optsToText = p => (p.options || []).filter(o => o.values && o.values.length).map(o => o.name + " = " + o.values.join(", ")).join("; ");
@@ -1177,7 +1179,8 @@ function setupSheet() {
   const def = ss.getSheetByName("Sheet1"); if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   ss.setActiveSheet(ss.getSheetByName("Products"));
   publishNow();
-  ui.alert("Done! Your products are in the sheet.\n\nNext: Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone), then copy the Web app URL.");
+  const msg = "Done! Your products are in the sheet.";
+  if (ui) ui.alert(msg + "\n\nNext: Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone), then copy the Web app URL."); else Logger.log(msg);
 }
 
 function write_(name, rows) {
@@ -1204,7 +1207,7 @@ function doGet() {
 
 function publishNow() {
   CacheService.getScriptCache().remove("feed");
-  SpreadsheetApp.getActive().toast("The website will show your latest changes on its next page load.", "Advic Store", 5);
+  try { SpreadsheetApp.getActive().toast("The website will show your latest changes on its next page load.", "Advic Store", 5); } catch (e) {}
 }
 
 function onEdit() { CacheService.getScriptCache().remove("feed"); }
