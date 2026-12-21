@@ -9,6 +9,8 @@ function startStore() {
   const brandOf = id => BRANDS.find(b => b.id === id);
   const catOf = id => CATS.find(c => c.id === id);
   const cname = c => (c && (c.short || c.name)) || "";
+  const catImg = c => { if (!c) return ""; if (c.image) return c.image; const p = PRODUCTS.find(x => x.category === c.id && x.images && x.images.length); return p ? p.images[0] : ""; };
+  const imgTag = (src, cls) => `<img${cls ? ` class="${cls}"` : ""} src="${esc(src)}" alt="" loading="lazy" decoding="async">`;
   const productOf = id => PRODUCTS.find(p => p.id === id);
   const money = n => S.currency + " " + Number(n).toLocaleString("en-PK");
   const priceHTML = p => p.price == null ? `<span class="price ask">Ask for price</span>`
@@ -91,7 +93,7 @@ function startStore() {
       <nav class="navbar" id="navbar" aria-label="Main"><div class="wrap"><ul class="mainnav">
         <li><a href="index.html"${on("home")}>Home</a></li>
         <li><a href="shop.html"${on("shop")}>Shop ${CHEV}</a>
-          <div class="drop">${CATS.map(c => `<a href="shop.html?category=${c.id}"><span class="di">${ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("")}<a class="all" href="shop.html">View all products →</a></div></li>
+          <div class="drop">${CATS.map(c => `<a href="shop.html?category=${c.id}"><span class="di${catImg(c) ? " ph" : ""}">${catImg(c) ? imgTag(catImg(c)) : ICON[c.icon]}</span>${esc(cname(c))}</a>`).join("")}<a class="all" href="shop.html">View all products →</a></div></li>
         <li><a href="brands.html"${on("brands") || on("brand")}>Brands ${CHEV}</a>
           <div class="drop">${BRANDS.map(b => `<a href="brand.html?id=${b.id}"><span class="di" style="${b.logo ? "" : `background:${esc(b.color)};color:#fff`}">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : esc(b.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase())}</span>${esc(b.name)}</a>`).join("")}<a class="all" href="brands.html">All brands →</a></div></li>
         <li><a href="bulk-orders.html"${on("bulk")}>Bulk orders</a></li>
@@ -178,7 +180,7 @@ function startStore() {
       const ex = PRODUCTS.filter(p => p.category === c.id).slice(0, 2).map(p => p.name.replace(/ – .*/, "").replace(/ \/ .*/, "")).filter((v, j, a) => a.indexOf(v) === j);
       return `<a class="ctile" href="shop.html?category=${c.id}" style="--d:${i}"${clone ? ' aria-hidden="true" tabindex="-1"' : ""}>
         <span class="bd" aria-hidden="true"></span><span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-        <span class="ic"><span class="ring"></span><span class="glow"></span>${ICON[c.icon]}</span>
+        <span class="ic${catImg(c) ? " photo" : ""}"><span class="ring"></span><span class="glow"></span>${catImg(c) ? imgTag(catImg(c)) : ICON[c.icon]}</span>
         <b>${esc(cname(c))}</b><small>${n} product${n === 1 ? "" : "s"}</small>
         <span class="ex">${ex.map(e => `<em>${esc(e)}</em>`).join("")}</span>
         <span class="go">Shop now ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</span></a>`; };
@@ -229,11 +231,13 @@ function startStore() {
     const cols = window.HOME_SECTIONS || [];
     track.innerHTML = cols.map((s, i) => {
       const items = PRODUCTS.filter(p => s.categories.includes(p.category));
+      const pics = []; s.categories.forEach(cid => { const im = catImg(catOf(cid)); if (im && !pics.includes(im)) pics.push(im); });
+      items.forEach(p => { if (pics.length < 3 && p.images && p.images[0] && !pics.includes(p.images[0])) pics.push(p.images[0]); });
       const icons = [...new Set(s.categories.map(c => catOf(c)?.icon).filter(Boolean))].concat(items.map(p => p.icon).filter(Boolean));
       const art = [...new Set(icons)].slice(0, 3);
       while (art.length < 3 && art.length) art.push(art[0]);
       return `<a class="col c${i % 5}" href="${esc(s.link)}">
-        <span class="col-art" aria-hidden="true">${art.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</span>
+        <span class="col-art${pics.length ? " photos" : ""}" aria-hidden="true">${pics.length ? pics.slice(0, 3).map(src => `<span>${imgTag(src)}</span>`).join("") : art.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</span>
         <span class="col-body"><span class="col-count">${items.length} products</span><b>${esc(s.title)}</b><span class="col-text">${esc(s.about || "")}</span>
         <span class="col-go">Explore collection ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></span></a>`;
     }).join("");
