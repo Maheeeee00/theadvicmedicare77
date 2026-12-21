@@ -23,6 +23,7 @@
 const TABS = {
   Settings:    ["Key", "Value", "What it is"],
   Products:    ["Show on site", "Featured", "Order", "ID", "Name", "Category ID", "Brand ID", "Price (Rs)", "Old price (Rs)", "Tag", "Icon", "Options", "Description", "Features", "Images"],
+  Slides:      ["Show on site", "Order", "Image", "Card label", "Small label", "Title", "Text", "Button 1 text", "Button 1 link", "Button 2 text", "Button 2 link"],
   Categories:  ["Order", "ID", "Name", "Short name", "Icon"],
   Collections: ["Order", "Title", "Short title", "Small label", "Description", "Category IDs", "Link"],
   Brands:      ["ID", "Name", "Logo", "Colour", "About"],
@@ -37,7 +38,11 @@ const NOTES = {
   "Price (Rs)": 'Number only, e.g. 1450. Leave empty to show "Ask for price".',
   "Category ID": 'Must match an ID on the Categories tab.',
   ID: 'Short unique name used in the product link: lower-case letters, numbers and dashes. Do not change it once the site is live.',
-  "Category IDs": 'Category IDs from the Categories tab, separated by commas.'
+  "Category IDs": 'Category IDs from the Categories tab, separated by commas.',
+  Image: 'Image link(s). Products: one per line or separated by commas; leave empty to show the icon. Slides: one poster or banner image.',
+  "Button 1 link": 'A page on the site, e.g. shop.html?category=disposable-gowns or bulk-orders.html. Write whatsapp to open WhatsApp.',
+  "Button 2 link": 'A page on the site, e.g. bulk-orders.html. Write whatsapp to open WhatsApp.',
+  "Card label": 'Short name shown on the small waiting card, e.g. Bedsheet'
 };
 const SETTING_HELP = {
   name: "Store name", tagline: "Line under the logo", whatsapp: "WhatsApp number with country code, digits only (e.g. 923066257846)",
@@ -64,6 +69,93 @@ const SEED = {
    "tiktok": ""
   }
  },
+ "slides": [
+  {
+   "image": "assets/img/products/disposable-surgical-gown-1.jpg",
+   "label": "Surgical Gown",
+   "eyebrow": "Disposable gowns",
+   "title": "Surgical gowns from 20 to 70 GSM",
+   "text": "Sterilized, non-woven gowns in M to XXL. Delivered all over Pakistan.",
+   "buttons": [
+    [
+     "Shop gowns",
+     "shop.html?category=disposable-gowns"
+    ],
+    [
+     "Bulk quote",
+     "bulk-orders.html"
+    ]
+   ]
+  },
+  {
+   "image": "assets/img/products/disposable-bedsheet-1.jpg",
+   "label": "Bedsheet",
+   "eyebrow": "Bedsheets",
+   "title": "Disposable bedsheets with pillow cover",
+   "text": "30, 40 and 50 GSM in blue or white. Hygienic, soft and fluid resistant.",
+   "buttons": [
+    [
+     "Shop bedsheets",
+     "shop.html?category=disposable-bedsheets"
+    ],
+    [
+     "Bulk quote",
+     "bulk-orders.html"
+    ]
+   ]
+  },
+  {
+   "image": "assets/img/products/c-section-drape-pack-1.jpg",
+   "label": "C-Section Pack",
+   "eyebrow": "Operation theatre",
+   "title": "Surgical drape packs & kits",
+   "text": "Ready-to-use sterile packs for C-section, orthopedic, ENT, ophthalmic and more.",
+   "buttons": [
+    [
+     "Shop drape packs",
+     "shop.html?category=surgical-drape-packs"
+    ],
+    [
+     "Ask for a custom kit",
+     "whatsapp"
+    ]
+   ]
+  },
+  {
+   "image": "assets/img/products/surgeon-gown-zeen-1.jpg",
+   "label": "Reusable Gown",
+   "eyebrow": "Reusable range",
+   "title": "Reusable gowns & OT towels",
+   "text": "Green and blue surgeon gowns and Zeen OT towels in standard and custom sizes.",
+   "buttons": [
+    [
+     "Shop reusable gowns",
+     "shop.html?category=reusable-gowns"
+    ],
+    [
+     "Bulk quote",
+     "bulk-orders.html"
+    ]
+   ]
+  },
+  {
+   "image": "assets/img/products/reinforced-surgical-gown-1.jpg",
+   "label": "Reinforced Gown",
+   "eyebrow": "Maximum protection",
+   "title": "Reinforced surgical gown XXL",
+   "text": "70 GSM reinforced gown for long and demanding procedures.",
+   "buttons": [
+    [
+     "View product",
+     "product.html?id=reinforced-surgical-gown"
+    ],
+    [
+     "Ask price on WhatsApp",
+     "whatsapp"
+    ]
+   ]
+  }
+ ],
  "categories": [
   {
    "id": "disposable-gowns",
@@ -1504,6 +1596,7 @@ function onOpen() {
     .addItem("Link photos from Drive folder", "linkPhotos")
     .addItem("Show website feed link", "showFeedLink")
     .addItem("Add photos & new products (16 Dec)", "addPhotosAndNewProducts")
+    .addItem("Add Slides tab (banner slider)", "addSlidesTab")
     .addToUi();
 }
 
@@ -1519,13 +1612,14 @@ function setupSheet() {
   const optsToText = p => (p.options || []).filter(o => o.values && o.values.length).map(o => o.name + " = " + o.values.join(", ")).join("; ");
   const feat = new Set(S.featured || []);
   write_("Settings", Object.keys(SETTING_HELP).map(k => [k, k === "photosFolderId" ? "" : (S.store[k] || ""), SETTING_HELP[k]]));
+  write_("Slides", slideRows_(S.slides || []));
   write_("Categories", S.categories.map((c, i) => [i + 1, c.id, c.name, c.short || "", c.icon || ""]));
   write_("Collections", S.collections.map((c, i) => [i + 1, c.title, c.short || "", c.eyebrow || "", c.about || "", (c.categories || []).join(", "), c.link || ""]));
   write_("Brands", S.brands.map(b => [b.id, b.name, b.logo || "", b.color || "", b.about || ""]));
   write_("Reviews", (S.reviews || []).map(r => [true, r.name, r.role || "", r.rating || 5, r.text]));
   write_("Products", S.products.map((p, i) => [true, feat.has(p.id), i + 1, p.id, p.name, p.category, p.brand, p.price == null ? "" : p.price, p.oldPrice || "", p.tag || "", p.icon || "", optsToText(p), p.description || "", (p.features || []).join("; "), (p.images || []).join("\n")]));
 
-  ["Products", "Reviews"].forEach(n => { const sh = ss.getSheetByName(n); const last = Math.max(sh.getLastRow(), 2);
+  ["Products", "Reviews", "Slides"].forEach(n => { const sh = ss.getSheetByName(n); const last = Math.max(sh.getLastRow(), 2);
     sh.getRange(2, 1, last - 1, 1).insertCheckboxes(); if (n === "Products") sh.getRange(2, 2, last - 1, 1).insertCheckboxes(); });
   const def = ss.getSheetByName("Sheet1"); if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   ss.setActiveSheet(ss.getSheetByName("Products"));
@@ -1546,6 +1640,22 @@ function write_(name, rows) {
   sh.getRange(1, 1, Math.max(rows.length + 1, 2), head.length).setVerticalAlignment("top").setWrap(true);
   sh.autoResizeColumns(1, head.length);
   for (let i = 1; i <= head.length; i++) if (sh.getColumnWidth(i) > 320) sh.setColumnWidth(i, 320);
+}
+
+function slideRows_(slides) {
+  return slides.map((s, i) => { const b = s.buttons || []; return [true, i + 1, s.image || "", s.label || "", s.eyebrow || "", s.title || "", s.text || "",
+    (b[0] || [])[0] || "", (b[0] || [])[1] || "", (b[1] || [])[0] || "", (b[1] || [])[1] || ""]; });
+}
+
+/* One-time: adds the Slides tab (home page banner slider) if it is missing. */
+function addSlidesTab() {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName("Slides");
+  if (sh && sh.getLastRow() > 1) { Logger.log("Slides tab already has slides – nothing changed."); return; }
+  write_("Slides", slideRows_(SEED.slides || []));
+  const s2 = ss.getSheetByName("Slides"); s2.getRange(2, 1, Math.max(s2.getLastRow() - 1, 1), 1).insertCheckboxes();
+  publishNow();
+  Logger.log("Slides tab added with " + (SEED.slides || []).length + " slides.");
 }
 
 /* ---------------- the website feed ---------------- */
@@ -1590,6 +1700,9 @@ function buildFeed_() {
   const brands = rows_("Brands").map(r => ({ id: str_(r.ID), name: str_(r.Name), logo: str_(r.Logo) ? imgUrl_(r.Logo) : null, color: str_(r.Colour) || "#002E70", about: str_(r.About) })).filter(b => b.id);
   const reviews = rows_("Reviews").filter(r => yes_(r["Show on site"]) && str_(r["Customer name"]) && str_(r.Review))
     .map(r => ({ name: str_(r["Customer name"]), role: str_(r["City / hospital"]), rating: Math.max(1, Math.min(5, Number(r["Rating (1-5)"]) || 5)), text: str_(r.Review) }));
+  const slides = rows_("Slides").filter(r => yes_(r["Show on site"]) && (str_(r.Image) || str_(r.Title))).sort(order_).map(r => ({
+    image: imgUrl_(r.Image), label: str_(r["Card label"]), eyebrow: str_(r["Small label"]), title: str_(r.Title), text: str_(r.Text),
+    buttons: [[str_(r["Button 1 text"]), str_(r["Button 1 link"])], [str_(r["Button 2 text"]), str_(r["Button 2 link"])]].filter(b => b[0]) }));
   const featured = [];
   const products = rows_("Products").filter(r => yes_(r["Show on site"]) && str_(r.ID) && str_(r.Name)).sort(order_).map(r => {
     if (yes_(r.Featured)) featured.push(str_(r.ID));
@@ -1600,7 +1713,7 @@ function buildFeed_() {
       description: str_(r.Description), features: str_(r.Features).split(";").map(s => s.trim()).filter(Boolean),
       images: str_(r.Images).split(/[\n,]+/).map(imgUrl_).filter(Boolean) };
   });
-  return { updated: new Date().toISOString(), store, categories, collections, brands, featured, reviews, products };
+  return { updated: new Date().toISOString(), store, slides, categories, collections, brands, featured, reviews, products };
 }
 
 /* ---------------- orders from the website ---------------- */

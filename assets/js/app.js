@@ -275,38 +275,79 @@ function startStore() {
   }
 
 
-  /* ---------- home slideshow ---------- */
+  /* ---------- home banner slider: the next slides wait as cards and grow into the banner ---------- */
   function slideshow() {
-    const box = $("#heroSlider"); const SL = window.SLIDES || []; if (!box || !SL.length) return;
-    const btn = ([label, href], i) => { const wa = href === "whatsapp"; return `<a class="btn ${i ? "s2" : "s1"}" href="${wa ? waLink("Assalam o Alaikum " + S.name + ", I'd like a quote.") : esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`; };
-    const art = a => a === "logo" ? `<div class="sart slogo"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"></div>`
-      : Array.isArray(a) ? `<div class="sart icons">${a.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</div>` : "";
-    box.innerHTML = `<div class="strack">${SL.map((s, i) => {
-      const H = i ? "h2" : "h1";
-      const body = s.title ? `<div class="scopy">${s.eyebrow ? `<span class="seye">${esc(s.eyebrow)}</span>` : ""}<${H}>${esc(s.title)}</${H}>${s.text ? `<p>${esc(s.text)}</p>` : ""}${s.buttons ? `<div class="sbtns">${s.buttons.map(btn).join("")}</div>` : ""}</div>` : "";
-      return `<div class="slide t-${esc(s.theme || "navy")}${s.image ? " photo" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SL.length}"${i ? ' aria-hidden="true"' : ""}>
-        ${s.image ? `<img class="sbg" src="${esc(s.image)}" alt="${esc(s.title || s.alt || S.name)}"${i ? ' loading="lazy"' : ""}>` : ""}${body}${s.image ? "" : art(s.art)}</div>`;
-    }).join("")}</div>
-    ${SL.length > 1 ? `<button class="sarrow prev" aria-label="Previous slide">${svg('<path d="M15 6l-6 6 6 6"/>', 22)}</button><button class="sarrow next" aria-label="Next slide">${svg('<path d="M9 6l6 6-6 6"/>', 22)}</button>
-    <div class="sdots">${SL.map((_, i) => `<button aria-label="Go to slide ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("")}</div>` : ""}`;
-    if (SL.length < 2) return;
-    const track = $(".strack", box), dots = [...box.querySelectorAll(".sdots button")], slides = [...box.querySelectorAll(".slide")];
-    let cur = 0, timer = null;
+    const box = $("#heroSlider"); const SL = (window.SLIDES || []).filter(s => s && (s.image || s.title)); if (!box || !SL.length) return;
+    const waQuote = waLink("Assalam o Alaikum " + S.name + ", I'd like a quote.");
+    const btn = ([label, href], i) => { if (!label) return ""; const wa = href === "whatsapp";
+      return `<a class="btn ${i ? "s2" : "s1"}" href="${wa ? waQuote : esc(href || "shop.html")}"${wa ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`; };
+    const N = SL.length, DELAY = 6500;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const go = n => { cur = (n + SL.length) % SL.length; track.style.transform = `translateX(-${cur * 100}%)`;
-      dots.forEach((d, i) => d.classList.toggle("on", i === cur)); slides.forEach((s, i) => s.setAttribute("aria-hidden", i !== cur)); };
-    const play = () => { if (reduce) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 5500); };
-    const stop = () => clearInterval(timer);
-    $(".prev", box).onclick = () => { go(cur - 1); play(); };
-    $(".next", box).onclick = () => { go(cur + 1); play(); };
-    dots.forEach((d, i) => d.onclick = () => { go(i); play(); });
-    box.addEventListener("mouseenter", stop); box.addEventListener("mouseleave", play);
-    box.addEventListener("focusin", stop); box.addEventListener("focusout", play);
+    let cur = 0, busy = false, timer = null, paused = false;
+    box.setAttribute("aria-roledescription", "carousel");
+    box.innerHTML = `
+      <div class="as-bg"><img id="asImg" alt=""></div>
+      <div class="as-copy" id="asCopy" aria-live="polite"></div>
+      <div class="as-queue" id="asQueue"></div>
+      ${N > 1 ? `<div class="as-nav">
+        <button class="pv" id="asPrev" aria-label="Previous slide">${svg('<path d="M15 6l-6 6 6 6"/>', 20)}</button>
+        <button class="nx" id="asNext" aria-label="Next slide">${svg('<path d="M9 6l6 6-6 6"/>', 20)}</button>
+        <span class="num"><b id="asNum">01</b> / ${String(N).padStart(2, "0")}</span><span class="bar"><i id="asBar"></i></span></div>` : ""}`;
+    const img = $("#asImg", box), copy = $("#asCopy", box), queue = $("#asQueue", box);
+    const pad = n => String(n + 1).padStart(2, "0");
+    const nextIdx = k => (cur + k) % N;
+
+    function paint() {
+      const s = SL[cur];
+      img.src = s.image || ""; img.alt = s.title || ""; img.style.visibility = s.image ? "visible" : "hidden";
+      copy.innerHTML = `${s.eyebrow ? `<span class="seye">${esc(s.eyebrow)}</span>` : ""}${s.title ? `<h2>${esc(s.title)}</h2>` : ""}${s.text ? `<p>${esc(s.text)}</p>` : ""}
+        ${s.buttons && s.buttons.length ? `<div class="sbtns">${s.buttons.map(btn).join("")}</div>` : ""}`;
+      copy.classList.remove("show"); void copy.offsetWidth; copy.classList.add("show");
+      const ks = N > 1 ? [1, 2, 3].slice(0, Math.min(3, N - 1)) : [];
+      queue.innerHTML = ks.map(k => { const t = SL[nextIdx(k)];
+        return `<button class="as-card" data-k="${k}" aria-label="Show ${esc(t.label || t.title || "slide")}">${t.image ? `<img src="${esc(t.image)}" alt="" loading="lazy">` : ""}<span>${esc(t.label || t.title || "")}</span></button>`; }).join("");
+      const num = $("#asNum", box); if (num) num.textContent = pad(cur);
+      restartBar();
+    }
+    function restartBar() { const bar = $("#asBar", box); if (!bar) return; bar.classList.remove("run"); void bar.offsetWidth; if (!paused && !reduce) bar.classList.add("run"); }
+
+    // grow a queued card into the banner, then switch slide
+    function go(target, fromCard) {
+      if (busy || N < 2) return; target = (target + N) % N; if (target === cur) return;
+      const s = SL[target];
+      if (reduce || !fromCard || !s.image) { cur = target; paint(); return; }
+      busy = true;
+      const B = box.getBoundingClientRect(), C = fromCard.getBoundingClientRect(), T = img.getBoundingClientRect();
+      const g = document.createElement("div"); g.className = "as-grow";
+      g.innerHTML = `<img src="${esc(s.image)}" alt="">`;
+      Object.assign(g.style, { left: C.left - B.left + "px", top: C.top - B.top + "px", width: C.width + "px", height: C.height + "px" });
+      box.appendChild(g); fromCard.style.visibility = "hidden";
+      copy.classList.add("out");
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        g.classList.add("go");
+        Object.assign(g.style, { left: T.left - B.left + "px", top: T.top - B.top + "px", width: T.width + "px", height: T.height + "px" });
+      }));
+      let done = false;
+      const finish = () => { if (done) return; done = true; cur = target; copy.classList.remove("out"); paint(); setTimeout(() => g.remove(), 60); busy = false; };
+      g.addEventListener("transitionend", e => { if (e.propertyName === "width") finish(); });
+      setTimeout(finish, 1100);
+    }
+    const next = () => go(cur + 1, queue.querySelector(".as-card"));
+    const prev = () => go(cur - 1, null);
+    const play = () => { clearInterval(timer); if (!reduce && !paused && N > 1) timer = setInterval(next, DELAY); restartBar(); };
+    const hold = v => { paused = v; if (v) { clearInterval(timer); const bar = $("#asBar", box); if (bar) bar.classList.remove("run"); } else play(); };
+
+    queue.addEventListener("click", e => { const c = e.target.closest(".as-card"); if (c) { go(cur + (+c.dataset.k), c); play(); } });
+    const pv = $("#asPrev", box), nx = $("#asNext", box);
+    if (pv) pv.onclick = () => { prev(); play(); };
+    if (nx) nx.onclick = () => { next(); play(); };
+    box.addEventListener("mouseenter", () => hold(true)); box.addEventListener("mouseleave", () => hold(false));
+    box.addEventListener("focusin", () => hold(true)); box.addEventListener("focusout", () => hold(false));
     let x0 = null;
-    box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
-    box.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); x0 = null; play(); });
-    document.addEventListener("visibilitychange", () => document.hidden ? stop() : play());
-    play();
+    box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; hold(true); }, { passive: true });
+    box.addEventListener("touchend", e => { if (x0 != null) { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) (dx < 0 ? next : prev)(); } x0 = null; hold(false); });
+    document.addEventListener("visibilitychange", () => hold(document.hidden));
+    paint(); play();
   }
 
   const pages = {
@@ -503,6 +544,7 @@ function startStore() {
     if (d.store && "hours" in d.store) window.STORE.hours = d.store.hours;
     if (d.categories && d.categories.length) window.CATEGORIES = d.categories;
     if (d.collections && d.collections.length) window.HOME_SECTIONS = d.collections;
+    if (d.slides && d.slides.length) window.SLIDES = d.slides;
     if (d.brands && d.brands.length) window.BRANDS = d.brands;
     window.FEATURED = d.featured || [];
     window.REVIEWS = d.reviews || [];

@@ -41,25 +41,28 @@ window.CATEGORIES = [
   { id: "hospital-dresses-blankets", name: "Hospital Dresses & Blankets", short: "Dresses & Blankets", icon: "scrub" }
 ];
 
-/* ---------- HOME PAGE SLIDESHOW ----------
-   Each slide is a banner. Two kinds:
-   1. Designed slide: write title, text and buttons; "art" shows the logo or category icons.
-   2. Photo banner: set image to your own banner (e.g. "assets/img/slides/sale.jpg", about 1600×560 px).
-      Text is optional on a photo banner; leave title empty to show the photo alone.
-   theme: "navy" | "blue" | "sky" | "dark"                                        */
+/* ---------- HOME PAGE BANNER SLIDER ----------
+   The current slide fills the banner; the next slides wait as small cards and grow into the banner.
+   image:   a product poster or banner photo (tall posters work well)
+   label:   short name shown on the small card
+   buttons: [["Button text", "link"], ...]  – use "whatsapp" as the link to open WhatsApp
+   (When the Google Sheet is connected, the Slides tab there is used instead.)            */
 window.SLIDES = [
-  { theme: "navy", eyebrow: "Trusted by surgeons & healthcare professionals",
-    title: "Surgical gowns, drapes & hospital linen", text: "Disposable and reusable supplies for hospitals and clinics, delivered all over Pakistan.",
-    buttons: [["Shop all products", "shop.html"], ["Get a bulk quote", "bulk-orders.html"]], art: "logo" },
-  { theme: "blue", eyebrow: "Disposable & reusable gowns",
-    title: "Gowns from 20 to 70 GSM", text: "Disposable, surgical and reinforced gowns, plus reusable surgeon gowns in PC, cotton and Zeen fabric.",
-    buttons: [["Shop gowns", "shop.html?category=disposable-gowns"], ["Reusable gowns", "shop.html?category=reusable-gowns"]], art: ["surg", "gown"] },
-  { theme: "dark", eyebrow: "Operation theatre",
-    title: "Surgical drape packs & kits", text: "Ready-to-use packs for C-section, orthopedic, ophthalmic, spinal and 11 more procedures.",
-    buttons: [["Shop drape packs", "shop.html?category=surgical-drape-packs"], ["Surgical drapes", "shop.html?category=surgical-drape-sheets"]], art: ["kit", "drape"] },
-  { theme: "sky", eyebrow: "For hospitals & clinics",
-    title: "Made in your custom sizes", text: "All items can be manufactured in customized sizes. Send your list on WhatsApp for a bulk quote.",
-    buttons: [["Request a bulk quote", "bulk-orders.html"], ["WhatsApp us", "whatsapp"]], art: ["sheet", "towel"] }
+  { image: "assets/img/products/disposable-surgical-gown-1.jpg", label: "Surgical Gown", eyebrow: "Disposable gowns",
+    title: "Surgical gowns from 20 to 70 GSM", text: "Sterilized, non-woven gowns in M to XXL. Delivered all over Pakistan.",
+    buttons: [["Shop gowns", "shop.html?category=disposable-gowns"], ["Bulk quote", "bulk-orders.html"]] },
+  { image: "assets/img/products/disposable-bedsheet-1.jpg", label: "Bedsheet", eyebrow: "Bedsheets",
+    title: "Disposable bedsheets with pillow cover", text: "30, 40 and 50 GSM in blue or white. Hygienic, soft and fluid resistant.",
+    buttons: [["Shop bedsheets", "shop.html?category=disposable-bedsheets"], ["Bulk quote", "bulk-orders.html"]] },
+  { image: "assets/img/products/c-section-drape-pack-1.jpg", label: "C-Section Pack", eyebrow: "Operation theatre",
+    title: "Surgical drape packs & kits", text: "Ready-to-use sterile packs for C-section, orthopedic, ENT, ophthalmic and more.",
+    buttons: [["Shop drape packs", "shop.html?category=surgical-drape-packs"], ["Ask for a custom kit", "whatsapp"]] },
+  { image: "assets/img/products/surgeon-gown-zeen-1.jpg", label: "Reusable Gown", eyebrow: "Reusable range",
+    title: "Reusable gowns & OT towels", text: "Green and blue surgeon gowns and Zeen OT towels in standard and custom sizes.",
+    buttons: [["Shop reusable gowns", "shop.html?category=reusable-gowns"], ["Bulk quote", "bulk-orders.html"]] },
+  { image: "assets/img/products/reinforced-surgical-gown-1.jpg", label: "Reinforced Gown", eyebrow: "Maximum protection",
+    title: "Reinforced surgical gown XXL", text: "70 GSM reinforced gown for long and demanding procedures.",
+    buttons: [["View product", "product.html?id=reinforced-surgical-gown"], ["Ask price on WhatsApp", "whatsapp"]] }
 ];
 
 /* ---------- HOME PAGE PRODUCT SECTIONS ----------
