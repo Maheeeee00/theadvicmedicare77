@@ -561,16 +561,17 @@ function startStore() {
     start();                                   // show the saved copy straight away
     if (fresh) return;
   }
-  const ctrl = window.AbortController ? new AbortController() : null;
-  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); start(); }, 6000);
-  fetch(URL_, { signal: ctrl && ctrl.signal, cache: "no-store" })
+  // Wait up to 4 s for the sheet; after that show the built-in list, but let the request finish and save it for the next page.
+  const timer = setTimeout(start, 4000);
+  fetch(URL_, { cache: "no-store" })
     .then(r => r.json())
     .then(d => {
       clearTimeout(timer);
-      const changed = !saved || JSON.stringify(saved.d.products) !== JSON.stringify(d.products) || JSON.stringify(saved.d.store) !== JSON.stringify(d.store);
+      if (!d || !Array.isArray(d.products) || !d.products.length) { start(); return; }
+      const changed = !saved || JSON.stringify(saved.d.products) !== JSON.stringify(d.products) || JSON.stringify(saved.d.store) !== JSON.stringify(d.store) || JSON.stringify(saved.d.slides) !== JSON.stringify(d.slides);
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
       if (!started) { apply(d); start(); }
-      else if (changed && !sessionStorage.getItem("advic-reloaded")) { try { sessionStorage.setItem("advic-reloaded", "1"); } catch (e) {} location.reload(); }
+      else if (changed && performance.now() < 2500 && !sessionStorage.getItem("advic-reloaded")) { try { sessionStorage.setItem("advic-reloaded", "1"); } catch (e) {} location.reload(); }
     })
     .catch(() => { clearTimeout(timer); start(); });
 })();
