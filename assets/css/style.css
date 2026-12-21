@@ -221,24 +221,30 @@ section{padding:72px 0}
 @keyframes asbar{to{width:100%}}
 @media(max-width:1020px){.as-copy{left:40px;max-width:400px}.as-copy h2{font-size:38px}.as-nav{left:40px}.as-card{width:108px;height:150px}}
 @media(max-width:760px){
-  .as{height:600px;border-radius:20px}
-  .as-bg img{width:100%;height:50%;top:0}
-  .as-bg:before{background:linear-gradient(180deg,rgba(6,29,69,0) 0%,rgba(6,29,69,.3) 28%,#061D45 48%,#061D45 100%)}
+  /* phone: the banner grows with its content, so nothing is cut */
+  .as{height:auto;display:flex;flex-direction:column;border-radius:20px;padding-bottom:104px}
+  .as-bg{position:relative;inset:auto;height:auto;aspect-ratio:1/1;max-height:62vh;flex:none;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 20%,#F4F8FE 0%,#DCE8F7 60%,#BFD4EE 100%)}
+  .as-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:14px 14px 34px}
+  .as-bg:before{background:linear-gradient(180deg,rgba(6,29,69,0) 72%,#061D45 100%)}
   .as-bg:after{display:none}
-  .as-copy{left:22px;right:22px;top:auto;bottom:128px;transform:none}
+  .as-copy{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;max-width:none;padding:6px 20px 0;min-height:236px}
   .as-copy.out{transform:translateY(8px)}
-  .as-copy h2{font-size:26px;margin-top:12px}
+  .as-copy h2{font-size:24px;line-height:1.15;margin-top:12px}
   .as-copy p{font-size:14px;margin-top:8px}
-  .as-copy .sbtns{margin-top:18px;gap:10px}
-  .as-copy .sbtns .btn{flex:1;padding:12px 8px;font-size:13px}
-  .as-queue{right:14px;bottom:22px;gap:8px}
-  .as-card{width:60px;height:84px;border-radius:10px;border-width:2px}
+  .as-copy .seye{font-size:10.5px}
+  .as-copy .sbtns{margin-top:16px;gap:10px;flex-wrap:nowrap}
+  .as-copy .sbtns .btn{flex:1;min-width:0;min-height:46px;padding:8px 8px;font-size:13px;line-height:1.2;white-space:normal;text-align:center}
+  .as-queue{right:14px;bottom:18px;gap:8px}
+  .as-card{width:58px;height:80px;border-radius:10px;border-width:2px}
   .as-card span{display:none}
-  .as-nav{left:22px;bottom:34px;gap:10px}
+  .as-nav{left:20px;bottom:30px;gap:10px}
   .as-nav .bar,.as-nav .pv{display:none}
   .as-nav button{width:42px;height:42px}
   .as-nav .num b{font-size:18px}
+  .as-grow{border-radius:10px}
 }
+@media(max-width:360px){.as-queue .as-card:nth-child(3){display:none}.as-copy h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.as-copy.show>*,.as-card,.as-bg img{animation:none;opacity:1}}
 
 /* ---------- brand tiles ---------- */
