@@ -275,6 +275,58 @@ function startStore() {
   }
 
 
+  /* ---------- Shop by category: photo circles orbit a big centre circle ---------- */
+  function catOrbit() {
+    const stage = $("#obStage"), info = $("#obInfo"); if (!stage || !info) return;
+    const cats = CATS.filter(c => PRODUCTS.some(p => p.category === c.id)); if (!cats.length) return;
+    const N = cats.length, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, STEP = 5000;
+    let sel = 0, angle = -90, paused = false, timer = null, last = performance.now();
+    stage.insertAdjacentHTML("beforeend", `
+      <a class="ob-center" id="obCenter" href="#"><span class="ob-cimg"><img id="obCImg" alt=""></span><span class="ob-cname" id="obCName"></span></a>
+      ${cats.map((c, i) => { const im = catImg(c);
+        return `<button class="ob-dot" data-i="${i}" aria-label="${esc(c.name)}">${im ? imgTag(im) : `<span class="ob-ic">${ICON[c.icon] || ""}</span>`}<b>${esc(cname(c))}</b></button>`; }).join("")}`);
+    const dots = [...stage.querySelectorAll(".ob-dot")];
+    const radius = () => stage.clientWidth / 2 - (dots[0] ? dots[0].offsetWidth / 2 : 40) - 6;
+    const place = () => { const R = radius();
+      dots.forEach((d, i) => { const a = (angle + i * 360 / N) * Math.PI / 180; d.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px,${(Math.sin(a) * R).toFixed(1)}px)`; }); };
+
+    function show(i) {
+      sel = (i + N) % N; const c = cats[sel], url = `shop.html?category=${c.id}`;
+      const items = PRODUCTS.filter(p => p.category === c.id);
+      const pics = items.filter(p => p.images && p.images.length).slice(0, 4);
+      const im = catImg(c);
+      $("#obCImg").src = im || ""; $("#obCImg").style.visibility = im ? "visible" : "hidden";
+      $("#obCName").textContent = cname(c); $("#obCenter").href = url;
+      $("#obCenter").classList.remove("pop"); void $("#obCenter").offsetWidth; $("#obCenter").classList.add("pop");
+      dots.forEach((d, k) => d.classList.toggle("on", k === sel));
+      info.innerHTML = `
+        <div class="ob-top"><span class="ob-num"><b>${String(sel + 1).padStart(2, "0")}</b> / ${String(N).padStart(2, "0")}</span>
+          <span class="ob-arrows"><button class="rnd" id="obPrev" aria-label="Previous category">${svg('<path d="M15 6l-6 6 6 6"/>', 18)}</button><button class="rnd" id="obNext" aria-label="Next category">${svg('<path d="M9 6l6 6-6 6"/>', 18)}</button></span></div>
+        <h3>${esc(c.name)}</h3>
+        <p class="ob-count">${items.length} product${items.length === 1 ? "" : "s"} · customized sizes available</p>
+        ${pics.length ? `<div class="ob-pics">${pics.map(p => `<a href="product.html?id=${encodeURIComponent(p.id)}" title="${esc(p.name)}">${imgTag(p.images[0])}<span>${esc(p.name.replace(/ – .*/, ""))}</span></a>`).join("")}</div>`
+          : `<div class="ob-names">${items.slice(0, 4).map(p => `<a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join("")}</div>`}
+        <div class="ob-ctas"><a class="btn" href="${url}">Shop ${esc(cname(c))} ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</a><a class="btn ghost" href="bulk-orders.html">Bulk quote</a></div>
+        <div class="ob-bar"><i id="obBar"></i></div>`;
+      $("#obPrev").onclick = () => { show(sel - 1); restart(); };
+      $("#obNext").onclick = () => { show(sel + 1); restart(); };
+      bar();
+    }
+    function bar() { const b = $("#obBar"); if (!b) return; b.classList.remove("run"); void b.offsetWidth; if (!paused && !reduce) b.classList.add("run"); }
+    function restart() { clearInterval(timer); if (!reduce && !paused) timer = setInterval(() => show(sel + 1), STEP); bar(); }
+    const hold = v => { paused = v; if (v) { clearInterval(timer); const b = $("#obBar"); if (b) b.classList.remove("run"); } else restart(); };
+
+    stage.addEventListener("click", e => { const d = e.target.closest(".ob-dot"); if (d) { show(+d.dataset.i); restart(); } });
+    const sec = stage.closest("section") || stage;
+    sec.addEventListener("mouseenter", () => hold(true)); sec.addEventListener("mouseleave", () => hold(false));
+    sec.addEventListener("focusin", () => hold(true)); sec.addEventListener("focusout", () => hold(false));
+    sec.addEventListener("touchstart", () => { hold(true); clearTimeout(sec._t); sec._t = setTimeout(() => hold(false), 6000); }, { passive: true });
+    document.addEventListener("visibilitychange", () => hold(document.hidden));
+    addEventListener("resize", place);
+    const spin = now => { const dt = Math.min(64, now - last); last = now; if (!paused && !reduce) { angle = (angle + dt * 0.006) % 360; place(); } requestAnimationFrame(spin); };
+    place(); show(0); restart(); requestAnimationFrame(spin);
+  }
+
   /* ---------- home banner slider: the next slides wait as cards and grow into the banner ---------- */
   function slideshow() {
     const box = $("#heroSlider"); const SL = (window.SLIDES || []).filter(s => s && (s.image || s.title)); if (!box || !SL.length) return;
@@ -354,7 +406,7 @@ function startStore() {
     home() {
       slideshow();
       const bt = $("#brandTiles"); if (bt) bt.innerHTML = BRANDS.map(b => btile(b, false)).join("");
-      catSlider();
+      catOrbit();
       featured();
       collections();
       reviews();

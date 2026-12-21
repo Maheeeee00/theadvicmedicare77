@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=202612211052">
+<link rel="stylesheet" href="assets/css/style.css?v=202612211057">
 </head>
 <body data-page="home">
 <div id="site-header"></div>
@@ -31,13 +31,16 @@
     <div class="feat"><span class="fi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></span><span><b>WhatsApp ordering</b><small>Order in one tap</small></span></div>
   </div>
 </div>
-<section class="home-cats">
+<section class="home-cats ob-sec">
   <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
-  <div class="wrap"><div class="shead center"><span class="eyebrow">Our range</span><h2>Shop by category</h2><p>Disposable and reusable gowns, bedsheets, drapes, OT towels, surgical packs and hospital dresses. All items can be made in customized sizes.</p></div></div>
-  <div class="cat-slider">
-    <button class="cs-arrow prev" id="catPrev" aria-label="Previous categories"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="cats-track" id="catTiles" aria-label="Product categories"></div>
-    <button class="cs-arrow next" id="catNext" aria-label="Next categories"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="wrap ob-wrap">
+    <div class="ob-text">
+      <span class="eyebrow">Our range</span>
+      <h2>Shop by category</h2>
+      <p class="ob-lead">Disposable and reusable gowns, bedsheets, drapes, OT towels, surgical packs and hospital dresses. All items can be made in customized sizes.</p>
+      <div class="ob-info" id="obInfo" aria-live="polite"></div>
+    </div>
+    <div class="ob-stage" id="obStage" aria-label="Product categories"><span class="ob-ring" aria-hidden="true"></span><span class="ob-ring r2" aria-hidden="true"></span></div>
   </div>
 </section>
 <section class="feat-sec">
@@ -58,7 +61,7 @@
 <div id="ctaBox"></div>
 </main>
 <div id="site-footer"></div>
-<script src="assets/js/config.js?v=202612211052"></script>
-<script src="assets/js/app.js?v=202612211052"></script>
+<script src="assets/js/config.js?v=202612211057"></script>
+<script src="assets/js/app.js?v=202612211057"></script>
 </body>
 </html>
