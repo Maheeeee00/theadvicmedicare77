@@ -75,18 +75,20 @@ function startStore() {
     const on = k => k === page ? ' class="on" aria-current="page"' : "";
     const el = $("#site-header"); if (!el) return;
     const wa = waLink("Assalam o Alaikum " + S.name + ", I have a question.");
-    el.outerHTML = `<div class="topbar"><div class="wrap">
-      <span class="side">${svg('<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', 16)}Hospital linen &amp; medical wear</span>
-      <span class="mid"><span class="lg">${esc(S.announcement)}</span><span class="sm">Delivery all over Pakistan · Custom sizes</span></span>
-      <span class="side"><a href="${wa}" target="_blank" rel="noopener">WhatsApp ${esc(S.phone)}</a></span>
-    </div></div>
+    const mq = [['<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>', "Delivery all over Pakistan"],
+      ['<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>', "Customized sizes on every item"],
+      ['<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', "Bulk orders for hospitals &amp; clinics"],
+      ['<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', "Disposable &amp; reusable hospital linen"],
+      ['<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', `Order on WhatsApp <a href="${wa}" target="_blank" rel="noopener">${esc(S.phone)}</a>`]];
+    const mqSet = (hide) => `<div class="mq-set"${hide ? ' aria-hidden="true"' : ""}>${mq.map(([i, x]) => `<span class="mq-it">${svg(i, 15)}${x}</span><span class="mq-dot"></span>`).join("")}</div>`;
+    el.outerHTML = `<div class="topbar mq"><div class="mq-track">${mqSet(false)}${mqSet(true)}</div></div>
     <header class="site-header" id="siteHeader">
       <div class="wrap hrow">
         <a class="logo" href="index.html" aria-label="${esc(S.name)} home"><img src="assets/img/logo-mark.jpg" alt="AM Surgical"><span><b>${esc(S.name)}</b><small>${esc(S.tagline.toUpperCase())}</small></span></a>
-        <form class="search" action="shop.html" role="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20)}<label class="sr" for="hq">Search products</label><input id="hq" name="q" type="search" placeholder="Search bedsheets, gowns, scrubs…" value="${esc(params.get("q") || "")}"><button type="submit">Search</button></form>
+        <form class="search" action="shop.html" role="search">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 20)}<label class="sr" for="hq">Search products</label><input id="hq" name="q" type="search" placeholder="Search bedsheets, gowns, scrubs…" value="${esc(params.get("q") || "")}"><button class="shine" type="submit">Search</button></form>
         <div class="hicons">
-          <a class="hact hide-sm" href="${wa}" target="_blank" rel="noopener"><span class="ic">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 24)}</span><span class="lbl"><small>Need help?</small><b>WhatsApp us</b></span></a>
-          <a class="hact" href="cart.html" aria-label="Cart"><span class="ic">${svg('<path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', 24)}<span class="badge" data-cart-count>0</span></span><span class="lbl"><small>Your</small><b>Cart</b></span></a>
+          <a class="hact hide-sm shine" href="${wa}" target="_blank" rel="noopener"><span class="ic">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 24)}</span><span class="lbl"><small>Need help?</small><b>WhatsApp us</b></span></a>
+          <a class="hact shine" href="cart.html" aria-label="Cart"><span class="ic">${svg('<path d="M3 4h2l2.4 11h11.2L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', 24)}<span class="badge" data-cart-count>0</span></span><span class="lbl"><small>Your</small><b>Cart</b></span></a>
           <button class="hact menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 24)}</button>
         </div>
       </div>
@@ -99,7 +101,7 @@ function startStore() {
         <li><a href="bulk-orders.html"${on("bulk")}>Bulk orders</a></li>
         <li><a href="about.html"${on("about")}>About us</a></li>
         <li><a href="contact.html"${on("contact")}>Contact</a></li>
-        <li class="pill"><a href="${wa}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 16)}Order on WhatsApp</a></li>
+        <li class="pill"><a class="shine" href="${wa}" target="_blank" rel="noopener">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 16)}Order on WhatsApp</a></li>
       </ul></div></nav>
     </header>`;
     $("#menuBtn").onclick = e => { const n = $("#navbar"); n.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", n.classList.contains("open")); };

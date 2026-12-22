@@ -45,6 +45,26 @@ main{min-height:50vh}
 .topbar .sm{display:none}
 
 /* ---------- header ---------- */
+/* Header: scrolling strip + button shine */
+/* scrolling strip */
+.topbar.mq{background:linear-gradient(90deg,#061D45,#0B3A85 50%,#061D45);overflow:hidden;position:relative}
+.mq-track{display:flex;width:max-content;animation:mqL 32s linear infinite;min-height:38px;align-items:center}
+.topbar.mq:hover .mq-track{animation-play-state:paused}
+.mq-set{display:flex;align-items:center;gap:0}
+.mq-it{display:inline-flex;align-items:center;gap:8px;padding:0 26px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.mq-it svg{color:#7FC4FF;flex:none}
+.mq-it a{color:#9FE3B4;text-decoration:none;pointer-events:auto}
+.mq-dot{width:5px;height:5px;border-radius:50%;background:#7FC4FF;opacity:.6;flex:none}
+.topbar.mq::before,.topbar.mq::after{content:"";position:absolute;top:0;bottom:0;width:60px;z-index:1;pointer-events:none}
+.topbar.mq::before{left:0;background:linear-gradient(90deg,#061D45,transparent)}
+.topbar.mq::after{right:0;background:linear-gradient(-90deg,#061D45,transparent)}
+@keyframes mqL{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}}
+/* shine */
+.shine{position:relative;overflow:hidden;isolation:isolate}
+.shine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-75%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;z-index:2}
+.shine:hover::after{animation:shine .8s ease}
+@keyframes shine{0%{left:-75%}100%{left:140%}}
 .site-header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line);transition:box-shadow .2s}
 .site-header.scrolled{box-shadow:0 6px 24px rgba(6,29,69,.08)}
 .hrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding-top:16px;padding-bottom:16px}
