@@ -278,26 +278,24 @@ function startStore() {
 
   /* ---------- collections (slide with arrows) ---------- */
   function collections() {
-    const track = $("#colTrack"); if (!track) return;
-    const cols = window.HOME_SECTIONS || [];
-    track.innerHTML = cols.map((s, i) => {
+    const box = $("#colBento"); if (!box) return;
+    const cols = (window.HOME_SECTIONS || []).slice(0, 5);
+    const used = [];
+    box.innerHTML = cols.map((s, i) => {
       const items = PRODUCTS.filter(p => s.categories.includes(p.category));
-      const pics = []; s.categories.forEach(cid => { const im = catImg(catOf(cid)); if (im && !pics.includes(im)) pics.push(im); });
-      items.forEach(p => { if (pics.length < 3 && p.images && p.images[0] && !pics.includes(p.images[0])) pics.push(p.images[0]); });
-      const icons = [...new Set(s.categories.map(c => catOf(c)?.icon).filter(Boolean))].concat(items.map(p => p.icon).filter(Boolean));
-      const art = [...new Set(icons)].slice(0, 3);
-      while (art.length < 3 && art.length) art.push(art[0]);
-      return `<a class="col c${i % 5}" href="${esc(s.link)}">
-        <span class="col-art${pics.length ? " photos" : ""}" aria-hidden="true">${pics.length ? pics.slice(0, 3).map(src => `<span>${imgTag(src)}</span>`).join("") : art.map(k => `<span>${ICON[k] || ""}</span>`).join("")}</span>
-        <span class="col-body"><span class="col-count">${items.length} products</span><b>${esc(s.title)}</b><span class="col-text">${esc(s.about || "")}</span>
-        <span class="col-go">Explore collection ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></span></a>`;
+      let pic = "";
+      s.categories.forEach(cid => { const im = catImg(catOf(cid)); if (!pic && im && !used.includes(im)) pic = im; });
+      if (!pic) { const p = items.find(p => p.images && p.images[0] && !used.includes(p.images[0])); pic = p ? p.images[0] : ""; }
+      if (pic) used.push(pic);
+      const icon = ICON[(catOf(s.categories[0]) || {}).icon] || "";
+      return `<a class="bt${i === 0 ? " big" : ""}" href="${esc(s.link)}">
+        ${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : `<span class="bt-ic" aria-hidden="true">${icon}</span>`}
+        <span class="bt-in"><span class="bt-cnt">${items.length} products</span>
+          <b>${esc(s.title)}</b><span class="bt-p">${esc(s.about || "")}</span>
+          <span class="bt-go">Explore collection ${svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></span></a>`;
     }).join("");
-    const step = () => (track.firstElementChild?.offsetWidth || 300) + 22;
-    const upd = () => { $("#colPrev").disabled = track.scrollLeft < 8; $("#colNext").disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8; };
-    $("#colPrev").onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
-    $("#colNext").onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
-    track.addEventListener("scroll", upd, { passive: true }); addEventListener("resize", upd); upd();
   }
+
 
   /* ---------- customer reviews (two rows, opposite directions) ---------- */
   function reviews() {
