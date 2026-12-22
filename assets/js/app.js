@@ -219,12 +219,61 @@ function startStore() {
 
   /* ---------- featured products (auto-slides to the right) ---------- */
   function featured() {
-    const track = $("#featTrack"); if (!track) return;
+    const ring = $("#featRing"); if (!ring) return;
+    const stage = $("#feat3d"), dots = $("#featDots");
     const ids = window.FEATURED && window.FEATURED.length ? window.FEATURED : PRODUCTS.slice(0, 8).map(p => p.id);
     const list = ids.map(productOf).filter(Boolean).slice(0, 8);
-    const cards = list.map(card).join("");
-    track.innerHTML = cards + cards.replace(/<div class="card">/g, '<div class="card" aria-hidden="true">').replace(/<(a|button) /g, '<$1 tabindex="-1" ');
-    autoRail(track, { dir: -1, speed: 0.4, prev: $("#featPrev"), next: $("#featNext") });
+    const n = list.length; if (!n) return;
+    ring.innerHTML = list.map((p, i) => {
+      const c = catOf(p.category) || { name: "" }, url = `product.html?id=${encodeURIComponent(p.id)}`;
+      return `<div class="g3-card" data-i="${i}">
+        <a class="g3-img" href="${url}" tabindex="-1">${pimg(p)}</a>
+        <div class="g3-body"><span class="g3-cat">${esc(c.short || c.name)}</span>
+          <h3><a href="${url}" tabindex="-1">${esc(p.name)}</a></h3>
+          <span class="g3-meta"><i></i>Customized sizes available</span>
+          <div class="g3-acts"><a class="btn" href="${url}" tabindex="-1">View product</a>
+            <a class="g3-wa" href="${waLink("Assalam o Alaikum " + S.name + ", I'd like to order: " + p.name)}" target="_blank" rel="noopener" tabindex="-1" aria-label="Order ${esc(p.name)} on WhatsApp">${svg('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>', 20)}</a></div>
+        </div></div>`;
+    }).join("");
+    dots.innerHTML = list.map((p, i) => `<button aria-label="Show ${esc(p.name)}"></button>`).join("");
+    const cards = [...ring.children], dotEls = [...dots.children];
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cur = 0, timer = null, paused = false;
+    function layout() {
+      const w = stage.clientWidth, cw = cards[0].offsetWidth;
+      const gap = Math.min(cw * 0.98, Math.max(cw * 0.55, (w - cw) / 4.2));
+      cards.forEach((c, i) => {
+        let d = ((i - cur) % n + n) % n; if (d > n / 2) d -= n;
+        const a = Math.abs(d), s = Math.sign(d);
+        const x = s * (a ? gap * (0.9 + (a - 1) * 0.78) : 0);
+        c.style.transform = `translateX(calc(-50% + ${x}px)) translateZ(${-a * 140}px) rotateY(${-s * Math.min(a, 1) * 28}deg)`;
+        c.style.opacity = a > 2.5 ? 0 : 1;
+        c.style.filter = a ? `brightness(${1 - a * 0.05}) saturate(${1 - a * 0.12})` : "none";
+        c.style.zIndex = 20 - a;
+        c.style.pointerEvents = a > 2.5 ? "none" : "";
+        c.classList.toggle("on", a === 0);
+        c.setAttribute("aria-hidden", a ? "true" : "false");
+        c.querySelectorAll("a").forEach(el => el.tabIndex = a ? -1 : 0);
+      });
+      dotEls.forEach((d, i) => d.classList.toggle("on", i === cur));
+    }
+    const go = i => { cur = ((i % n) + n) % n; layout(); };
+    const next = () => go(cur + 1), prev = () => go(cur - 1);
+    const play = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused && !document.hidden) next(); }, 4000); };
+    $("#featNext") && ($("#featNext").onclick = () => { next(); play(); });
+    $("#featPrev") && ($("#featPrev").onclick = () => { prev(); play(); });
+    dotEls.forEach((d, i) => d.onclick = () => { go(i); play(); });
+    cards.forEach((c, i) => c.addEventListener("click", e => { if (i !== cur) { e.preventDefault(); go(i); play(); } }));
+    stage.addEventListener("mouseenter", () => paused = true);
+    stage.addEventListener("mouseleave", () => paused = false);
+    stage.addEventListener("focusin", () => paused = true);
+    stage.addEventListener("focusout", () => paused = false);
+    stage.addEventListener("keydown", e => { if (e.key === "ArrowRight") { next(); play(); } if (e.key === "ArrowLeft") { prev(); play(); } });
+    let x0 = null;
+    stage.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; paused = true; }, { passive: true });
+    stage.addEventListener("touchend", e => { if (x0 !== null) { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) (dx < 0 ? next : prev)(); } x0 = null; setTimeout(() => paused = false, 3000); play(); });
+    addEventListener("resize", layout);
+    layout(); play();
   }
 
   /* ---------- collections (slide with arrows) ---------- */
