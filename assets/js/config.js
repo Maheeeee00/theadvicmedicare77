@@ -399,6 +399,11 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/hole-drape-v2-1.jpg"
  ]
 };
+/* Photo for a collection tile on the home page, by the collection's first category ID. */
+window.COLLECTION_PHOTOS = {
+ "disposable-gowns": "assets/img/products/collection-gowns.jpg"
+};
+
 /* Which photo to show for each colour (part of the photo's file name). A photo whose file name contains the colour also works. */
 window.PHOTO_COLOURS = {
  "hospital-blanket": {

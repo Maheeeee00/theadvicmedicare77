@@ -283,7 +283,7 @@ function startStore() {
     const used = [];
     box.innerHTML = cols.map((s, i) => {
       const items = PRODUCTS.filter(p => s.categories.includes(p.category));
-      let pic = "";
+      let pic = (window.COLLECTION_PHOTOS || {})[s.categories[0]] || "";
       s.categories.forEach(cid => { const im = catImg(catOf(cid)); if (!pic && im && !used.includes(im)) pic = im; });
       if (!pic) { const p = items.find(p => p.images && p.images[0] && !used.includes(p.images[0])); pic = p ? p.images[0] : ""; }
       if (pic) used.push(pic);
