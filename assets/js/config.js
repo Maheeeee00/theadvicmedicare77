@@ -250,8 +250,8 @@ window.PRODUCTS = [
    Photos in assets/img/products/, listed by product id. The first photo is the main one. */
 window.PRODUCT_PHOTOS = {
  "disposable-gown": [
-  "assets/img/products/disposable-gown-v2-1.jpg",
-  "assets/img/products/disposable-gown-v2-2.jpg"
+  "assets/img/products/collection-gowns.jpg",
+  "assets/img/products/disposable-gown-v2-1.jpg"
  ],
  "disposable-surgical-gown": [
   "assets/img/products/disposable-surgical-gown-1.jpg",
