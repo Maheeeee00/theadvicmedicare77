@@ -311,16 +311,25 @@ function startStore() {
     }
     const stars = n => `<span class="rv-stars" aria-label="${n} out of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
     const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-    const rcard = (r, hide) => `<figure class="rv"${hide ? ' aria-hidden="true"' : ""}>
+    const QUOTE = '<svg class="rv-q" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34c0-9 4-16 12-20l2 3c-4 3-6 6-6 10h6v11H8zm18 0c0-9 4-16 12-20l2 3c-4 3-6 6-6 10h6v11H26z"/></svg>';
+    const rcard = (r, hide) => `<figure class="rv"${hide ? ' aria-hidden="true"' : ""}>${QUOTE}
       ${stars(Math.max(1, Math.min(5, r.rating || 5)))}<blockquote>${esc(r.text)}</blockquote>
       <figcaption><span class="rv-av">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b>${r.role ? `<small>${esc(r.role)}</small>` : ""}</span></figcaption></figure>`;
     const mid = Math.ceil(R.length / 2);
     let rows = R.length > 3 ? [R.slice(0, mid), R.slice(mid)] : [R, R.slice().reverse()];
     rows = rows.map(r => { let x = r.slice(); while (x.length < 4) x = x.concat(r); return x; });
-    box.innerHTML = rows.map((r, i) => `<div class="rv-row" id="rvRow${i}">${r.map(x => rcard(x, false)).join("")}${r.map(x => rcard(x, true)).join("")}</div>`).join("") +
+    const avg = R.reduce((s, r) => s + Math.max(1, Math.min(5, r.rating || 5)), 0) / R.length;
+    const summary = `<div class="rv-sum"><span class="rv-sum-n">${avg.toFixed(1)}</span><span>${stars(Math.round(avg))}<small>Average from ${R.length} customer review${R.length > 1 ? "s" : ""}</small></span></div>`;
+    box.innerHTML = summary + rows.map((r, i) => `<div class="rv-row" id="rvRow${i}">${r.map(x => rcard(x, false)).join("")}${r.map(x => rcard(x, true)).join("")}</div>`).join("") +
       `<p class="rv-cta"><a href="${waAsk}" target="_blank" rel="noopener">Share your own review ${ARROW}</a></p>`;
     autoRail($("#rvRow0"), { dir: -1, speed: 0.35 });
     autoRail($("#rvRow1"), { dir: 1, speed: 0.35 });
+    const sec = box.closest(".rv-sec");
+    if (sec && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      sec.classList.add("rv-anim");
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { sec.classList.add("rv-in"); io.disconnect(); } }), { threshold: 0.2 });
+      io.observe(sec);
+    }
   }
 
 
