@@ -546,8 +546,19 @@ function startStore() {
       $("#qm").onclick = () => { $("#qv").value = Math.max(1, qty() - 1); ask(); };
       $("#qp").onclick = () => { $("#qv").value = qty() + 1; ask(); };
       $("#qv").oninput = ask;
-      root.querySelectorAll("[data-group]").forEach(g => g.onclick = e => { const t = e.target.closest("[data-val]"); if (!t) return; const gi = +g.dataset.group; sel[gi] = t.dataset.val; root.querySelector(`[data-lbl="${gi}"]`).textContent = sel[gi]; g.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t)); ask(); });
-      root.querySelectorAll("[data-img]").forEach(t => t.onclick = () => { img = +t.dataset.img; $("#mainImg").innerHTML = pimg(p, img); root.querySelectorAll("[data-img]").forEach(o => o.classList.toggle("on", o === t)); });
+      const showImg = i => { if (i === img || !p.images || !p.images[i]) return; img = i; $("#mainImg").innerHTML = pimg(p, img); root.querySelectorAll("[data-img]").forEach(o => o.classList.toggle("on", +o.dataset.img === i)); };
+      // Picking a colour shows that colour's photo (PHOTO_COLOURS, or a photo whose file name has the colour in it).
+      const colourImg = val => {
+        const v = String(val || "").toLowerCase().trim(), map = (window.PHOTO_COLOURS || {})[p.id] || {}, ims = p.images || [];
+        const key = map[v] || Object.keys(map).filter(k => v.includes(k)).map(k => map[k])[0];
+        let i = key ? ims.findIndex(u => u.includes(key)) : -1;
+        if (i < 0 && v) i = ims.findIndex(u => decodeURIComponent(u.split("/").pop()).toLowerCase().replace(/[-_]/g, " ").includes(v));
+        return i;
+      };
+      const isColour = gi => /colou?r/i.test(opts[gi].name);
+      root.querySelectorAll("[data-group]").forEach(g => g.onclick = e => { const t = e.target.closest("[data-val]"); if (!t) return; const gi = +g.dataset.group; sel[gi] = t.dataset.val; root.querySelector(`[data-lbl="${gi}"]`).textContent = sel[gi]; g.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o === t)); if (isColour(gi)) { const i = colourImg(sel[gi]); if (i >= 0) showImg(i); } ask(); });
+      root.querySelectorAll("[data-img]").forEach(t => t.onclick = () => showImg(+t.dataset.img));
+      opts.forEach((o, gi) => { if (isColour(gi) && o.values.length) { const i = colourImg(sel[gi]); if (i > 0) { img = -1; showImg(i); } } });
       $("#addBtn").onclick = () => { Cart.add(p.id, choice(), qty()); toast(`Added: ${qty()} x ${esc(p.name)} <a href="cart.html">View cart</a>`); };
       const related = PRODUCTS.filter(x => x.id !== p.id && x.category === p.category).concat(PRODUCTS.filter(x => x.id !== p.id && x.category !== p.category)).slice(0, 4);
       $("#related").innerHTML = related.length ? `<section class="alt"><div class="wrap"><div class="shead"><h2>You may also like</h2></div>${grid(related)}</div></section>` : "";

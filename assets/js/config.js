@@ -147,15 +147,15 @@ window.PRODUCTS = [
 
   /* 4. BEDSHEETS – REUSABLE */
   { id: "bedsheet-pc", name: "Bedsheet – PC Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
-    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    options: [{ name: "Colour", values: ["Blue", "White", "Green"] }],
     description: "Reusable hospital bedsheet in PC fabric (polyester and cotton mix). Available in blue and white.",
     features: ["PC fabric (polyester + cotton mix)", "Blue or white", "Reusable and washable", CUSTOM] },
   { id: "bedsheet-cotton", name: "Bedsheet – Cotton Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
-    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    options: [{ name: "Colour", values: ["Blue", "White", "Green"] }],
     description: "Reusable hospital bedsheet in cotton fabric. Available in blue and white.",
     features: ["Cotton fabric", "Blue or white", "Reusable and washable", CUSTOM] },
   { id: "bedsheet-zeen", name: "Bedsheet – Zeen Fabric", brand: B, category: "reusable-bedsheets", price: null, icon: "sheet",
-    options: [{ name: "Colour", values: ["Blue", "White"] }],
+    options: [{ name: "Colour", values: ["Blue", "White", "Green"] }],
     description: "Reusable hospital bedsheet in Zeen fabric. Available in blue and white.",
     features: ["Zeen fabric", "Blue or white", "Reusable and washable", CUSTOM] },
 
@@ -240,7 +240,7 @@ window.PRODUCTS = [
   { id: "patient-dress", name: "Patient Dress", brand: B, category: "hospital-dresses-blankets", price: null, icon: "gown", options: [],
     description: "Patient dresses for wards and private rooms.", features: ["For wards and rooms", CUSTOM, "Bulk orders welcome"] },
   { id: "hospital-blanket", name: "Hospital Blanket", brand: B, category: "hospital-dresses-blankets", price: null, icon: "blanket",
-    options: [{ name: "Colour", values: ["Red", "Blue", "Grey"] }],
+    options: [{ name: "Colour", values: ["Red", "Blue", "Beige", "Grey"] }],
     description: "Hospital blankets in red, blue and grey.", features: ["Red, blue or grey", CUSTOM, "Bulk orders welcome"] },
   { id: "hospital-curtains", name: "Hospital Curtains", brand: B, category: "hospital-dresses-blankets", price: null, icon: "curtain", options: [],
     description: "Curtains for hospital wards, rooms and examination areas.", features: ["Wards, rooms and exam areas", "Made to your size", "Bulk orders welcome"] }
@@ -279,15 +279,17 @@ window.PRODUCT_PHOTOS = {
  ],
  "bedsheet-pc": [
   "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-cotton-2.jpg",
   "assets/img/products/bedsheet-green-v2-1.jpg"
  ],
  "bedsheet-cotton": [
   "assets/img/products/bedsheet-pc-1.jpg",
-  "assets/img/products/bedsheet-green-v2-1.jpg",
-  "assets/img/products/bedsheet-cotton-2.jpg"
+  "assets/img/products/bedsheet-cotton-2.jpg",
+  "assets/img/products/bedsheet-green-v2-1.jpg"
  ],
  "bedsheet-zeen": [
   "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-cotton-2.jpg",
   "assets/img/products/bedsheet-green-v2-1.jpg"
  ],
  "drape-sheet-non-woven": [
@@ -397,4 +399,36 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/hole-drape-v2-1.jpg"
  ]
 };
+/* Which photo to show for each colour (part of the photo's file name). A photo whose file name contains the colour also works. */
+window.PHOTO_COLOURS = {
+ "hospital-blanket": {
+  "red": "hospital-blanket-v2-1",
+  "blue": "hospital-blanket-v2-2",
+  "navy": "hospital-blanket-v2-2",
+  "navy blue": "hospital-blanket-v2-2",
+  "beige": "hospital-blanket-v2-2",
+  "grey": "hospital-blanket-v2-3",
+  "gray": "hospital-blanket-v2-3"
+ },
+ "ot-towel-zeen": {
+  "green": "ot-towel-zeen-v2-1",
+  "blue": "ot-towel-zeen-v2-6"
+ },
+ "bedsheet-pc": {
+  "white": "bedsheet-pc-1",
+  "blue": "bedsheet-cotton-2",
+  "green": "bedsheet-green-v2-1"
+ },
+ "bedsheet-cotton": {
+  "white": "bedsheet-pc-1",
+  "blue": "bedsheet-cotton-2",
+  "green": "bedsheet-green-v2-1"
+ },
+ "bedsheet-zeen": {
+  "white": "bedsheet-pc-1",
+  "blue": "bedsheet-cotton-2",
+  "green": "bedsheet-green-v2-1"
+ }
+};
+
 window.PRODUCTS.forEach(p => { if ((!p.images || !p.images.length) && window.PRODUCT_PHOTOS[p.id]) p.images = window.PRODUCT_PHOTOS[p.id]; });
