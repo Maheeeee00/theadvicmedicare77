@@ -399,6 +399,13 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/hole-drape-v2-1.jpg"
  ]
 };
+/* Demo reviews: shown only while the sheet has no real reviews, each marked "Demo review". Add real ones in the sheet's Reviews tab and these disappear. */
+window.DEMO_REVIEWS = [
+  { name: "Sample Customer 1", role: "Demo · Hospital", rating: 5, text: "Ordered disposable gowns and bedsheets for our ward. Good quality, the sizes we asked for, and delivery was on time." },
+  { name: "Sample Customer 2", role: "Demo · Clinic", rating: 5, text: "The drape packs were complete and well packed. Ordering on WhatsApp was quick and the team answered all our questions." },
+  { name: "Sample Customer 3", role: "Demo · Operation theatre", rating: 4, text: "Reusable OT towels and surgeon gowns have held up well after many washes. Bulk price was fair for our order." }
+];
+
 /* Photo for a collection tile on the home page, by the collection's first category ID. */
 window.COLLECTION_PHOTOS = {
  "disposable-gowns": "assets/img/products/collection-gowns.jpg"

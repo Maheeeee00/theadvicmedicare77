@@ -300,7 +300,9 @@ function startStore() {
   /* ---------- customer reviews (two rows, opposite directions) ---------- */
   function reviews() {
     const box = $("#reviews"); if (!box) return;
-    const R = (window.REVIEWS || []).filter(r => r && r.text && r.name);
+    let R = (window.REVIEWS || []).filter(r => r && r.text && r.name);
+    const demo = !R.length && (window.DEMO_REVIEWS || []).length > 0;
+    if (demo) R = window.DEMO_REVIEWS.map(r => Object.assign({ demo: true }, r));
     const waAsk = waLink(`Assalam o Alaikum ${S.name}, I'd like to share a review:\n\nName:\nCity / hospital:\nRating (1-5):\nReview:`);
     if (!R.length) {
       box.innerHTML = `<div class="rv-empty">
@@ -312,7 +314,7 @@ function startStore() {
     const stars = n => `<span class="rv-stars" aria-label="${n} out of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
     const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
     const QUOTE = '<svg class="rv-q" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34c0-9 4-16 12-20l2 3c-4 3-6 6-6 10h6v11H8zm18 0c0-9 4-16 12-20l2 3c-4 3-6 6-6 10h6v11H26z"/></svg>';
-    const rcard = (r, hide) => `<figure class="rv"${hide ? ' aria-hidden="true"' : ""}>${QUOTE}
+    const rcard = (r, hide) => `<figure class="rv${r.demo ? " is-demo" : ""}"${hide ? ' aria-hidden="true"' : ""}>${r.demo ? '<span class="rv-demo">Demo review</span>' : QUOTE}
       ${stars(Math.max(1, Math.min(5, r.rating || 5)))}<blockquote>${esc(r.text)}</blockquote>
       <figcaption><span class="rv-av">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b>${r.role ? `<small>${esc(r.role)}</small>` : ""}</span></figcaption></figure>`;
     const mid = Math.ceil(R.length / 2);
@@ -320,7 +322,7 @@ function startStore() {
     rows = rows.map(r => { let x = r.slice(); while (x.length < 4) x = x.concat(r); return x; });
     const avg = R.reduce((s, r) => s + Math.max(1, Math.min(5, r.rating || 5)), 0) / R.length;
     const summary = `<div class="rv-sum"><span class="rv-sum-n">${avg.toFixed(1)}</span><span>${stars(Math.round(avg))}<small>Average from ${R.length} customer review${R.length > 1 ? "s" : ""}</small></span></div>`;
-    box.innerHTML = summary + rows.map((r, i) => `<div class="rv-row" id="rvRow${i}">${r.map(x => rcard(x, false)).join("")}${r.map(x => rcard(x, true)).join("")}</div>`).join("") +
+    box.innerHTML = (demo ? "" : summary) + rows.map((r, i) => `<div class="rv-row" id="rvRow${i}">${r.map(x => rcard(x, false)).join("")}${r.map(x => rcard(x, true)).join("")}</div>`).join("") +
       `<p class="rv-cta"><a href="${waAsk}" target="_blank" rel="noopener">Share your own review ${ARROW}</a></p>`;
     autoRail($("#rvRow0"), { dir: -1, speed: 0.35 });
     autoRail($("#rvRow1"), { dir: 1, speed: 0.35 });

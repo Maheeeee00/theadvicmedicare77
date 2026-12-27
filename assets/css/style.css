@@ -600,6 +600,7 @@ section{padding:72px 0}
 .rv:hover::before{transform:scaleX(1)}
 .rv:hover .rv-q{fill:#D3E2F7;transform:rotate(-8deg) scale(1.08)}
 .rv-row:hover .rv:not(:hover){opacity:.72}
+.rv-demo{position:absolute;right:14px;top:14px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#8A5A00;background:#FFF4D6;border:1px solid #F5D38A;border-radius:999px;padding:4px 10px}
 .rv-stars{color:#F5A524;font-size:17px;letter-spacing:2px;position:relative}
 .rv-stars i{font-style:normal;color:#D9E1EE}
 .rv blockquote{margin:0;font-size:15px;line-height:1.7;color:#22304A;flex:1;position:relative}
