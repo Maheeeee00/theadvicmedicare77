@@ -649,7 +649,13 @@ function startStore() {
     if (d.brands && d.brands.length) window.BRANDS = d.brands;
     window.FEATURED = d.featured || [];
     window.REVIEWS = d.reviews || [];
-    window.PRODUCTS = d.products;
+    const PH = window.PRODUCT_PHOTOS || {};
+    window.PRODUCTS = d.products.map(p => {
+      const mine = PH[p.id], imgs = p.images || [];
+      // Photos stored on the website replace the sheet's copies of them; links you add in the sheet (Drive etc.) still win.
+      if (mine && mine.length && imgs.every(u => /^\/?assets\/img\/products\//.test(u))) return Object.assign({}, p, { images: mine });
+      return p;
+    });
     return true;
   };
   let started = false;

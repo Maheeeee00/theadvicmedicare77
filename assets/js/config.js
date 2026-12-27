@@ -250,8 +250,8 @@ window.PRODUCTS = [
    Photos in assets/img/products/, listed by product id. The first photo is the main one. */
 window.PRODUCT_PHOTOS = {
  "disposable-gown": [
-  "assets/img/products/disposable-gown-1.jpg",
-  "assets/img/products/disposable-gown-2.jpg"
+  "assets/img/products/disposable-gown-v2-1.jpg",
+  "assets/img/products/disposable-gown-v2-2.jpg"
  ],
  "disposable-surgical-gown": [
   "assets/img/products/disposable-surgical-gown-1.jpg",
@@ -278,14 +278,17 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/disposable-bedsheet-3.jpg"
  ],
  "bedsheet-pc": [
-  "assets/img/products/bedsheet-pc-1.jpg"
+  "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-green-v2-1.jpg"
  ],
  "bedsheet-cotton": [
   "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-green-v2-1.jpg",
   "assets/img/products/bedsheet-cotton-2.jpg"
  ],
  "bedsheet-zeen": [
-  "assets/img/products/bedsheet-pc-1.jpg"
+  "assets/img/products/bedsheet-pc-1.jpg",
+  "assets/img/products/bedsheet-green-v2-1.jpg"
  ],
  "drape-sheet-non-woven": [
   "assets/img/products/drape-sheet-non-woven-1.jpg",
@@ -299,8 +302,12 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/drape-sheet-adhesive-1.jpg"
  ],
  "ot-towel-zeen": [
-  "assets/img/products/ot-towel-zeen-1.jpg",
-  "assets/img/products/ot-towel-zeen-2.jpg"
+  "assets/img/products/ot-towel-zeen-v2-1.jpg",
+  "assets/img/products/ot-towel-zeen-v2-2.jpg",
+  "assets/img/products/ot-towel-zeen-v2-3.jpg",
+  "assets/img/products/ot-towel-zeen-v2-4.jpg",
+  "assets/img/products/ot-towel-zeen-v2-5.jpg",
+  "assets/img/products/ot-towel-zeen-v2-6.jpg"
  ],
  "eye-drape-disposable": [
   "assets/img/products/eye-drape-disposable-1.jpg",
@@ -316,8 +323,7 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/pcnl-drape-3.jpg"
  ],
  "laparotomy-drape": [
-  "assets/img/products/laparotomy-drape-1.jpg",
-  "assets/img/products/laparotomy-drape-2.jpg"
+  "assets/img/products/laparotomy-drape-v2-1.jpg"
  ],
  "u-drape": [
   "assets/img/products/u-drape-1.jpg"
@@ -377,15 +383,18 @@ window.PRODUCT_PHOTOS = {
   "assets/img/products/doctor-scrubs-1.jpg"
  ],
  "hospital-blanket": [
-  "assets/img/products/hospital-blanket-1.jpg",
-  "assets/img/products/hospital-blanket-2.jpg",
-  "assets/img/products/hospital-blanket-3.jpg"
+  "assets/img/products/hospital-blanket-v2-1.jpg",
+  "assets/img/products/hospital-blanket-v2-2.jpg",
+  "assets/img/products/hospital-blanket-v2-3.jpg"
  ],
  "surgical-apron": [
-  "assets/img/products/surgical-apron-1.jpg"
+  "assets/img/products/surgical-apron-v2-1.jpg"
  ],
  "hospital-mattress-cover": [
-  "assets/img/products/hospital-mattress-cover-1.jpg"
+  "assets/img/products/hospital-mattress-cover-v2-1.jpg"
+ ],
+ "hole-drape": [
+  "assets/img/products/hole-drape-v2-1.jpg"
  ]
 };
 window.PRODUCTS.forEach(p => { if ((!p.images || !p.images.length) && window.PRODUCT_PHOTOS[p.id]) p.images = window.PRODUCT_PHOTOS[p.id]; });
