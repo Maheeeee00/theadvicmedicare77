@@ -105,7 +105,7 @@ git push -u origin main
 
 After that, every `git push` to `main` updates the live site automatically.
 
-### Use your own domain (e.g. advicmedicare.com or .pk)
+### Use your own domain (e.g. advicmedicare.org or .pk)
 In Vercel, open **Project → Settings → Domains**, add your domain, and copy the DNS records it shows into your domain provider's settings.
 
 ## Preview on your computer

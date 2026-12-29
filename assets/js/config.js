@@ -15,7 +15,7 @@ window.STORE = {
   tagline: "Care you can trust",
   whatsapp: "923066257846",            // WhatsApp number with country code, no + or spaces
   phone: "0306-6257846",               // number shown on the site
-  email: "",                           // add your email here to show it on the site, e.g. "info@advicmedicare.com"
+  email: "",                           // add your email here to show it on the site, e.g. "info@advicmedicare.org"
   address: "House No. 804, Qazi Street, New Afzal Town, Scheme 3, Rawalpindi",
   hours: "",                           // optional, e.g. "Mon – Sat, 10:00 am – 7:00 pm"
   currency: "Rs",
