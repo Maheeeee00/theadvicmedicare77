@@ -335,6 +335,18 @@ function startStore() {
   }
 
 
+
+  /* ---------- SEO: official address, description and share tags for pages built from data ---------- */
+  const SITE_URL = "https://www.advicmedicare.org/";
+  function seo(o) {
+    const head = document.head, set = (sel, make, attr, val) => { let el = head.querySelector(sel); if (!el) { el = make(); head.appendChild(el); } el.setAttribute(attr, val); };
+    const meta = (k, v, prop) => set(`meta[${prop ? "property" : "name"}="${k}"]`, () => { const m = document.createElement("meta"); m.setAttribute(prop ? "property" : "name", k); return m; }, "content", v);
+    if (o.title) { document.title = o.title; meta("og:title", o.title, true); }
+    if (o.desc) { const d = String(o.desc).replace(/\s+/g, " ").trim().slice(0, 158); meta("description", d); meta("og:description", d, true); }
+    if (o.path != null) { const url = SITE_URL + o.path; set('link[rel="canonical"]', () => { const l = document.createElement("link"); l.rel = "canonical"; return l; }, "href", url); meta("og:url", url, true); }
+    if (o.image) meta("og:image", /^https?:/.test(o.image) ? o.image : SITE_URL + o.image.replace(/^\//, ""), true);
+  }
+
   /* ---------- Shop by category: photo circles orbit a big centre circle ---------- */
   function catOrbit() {
     const stage = $("#obStage"), info = $("#obInfo"); if (!stage || !info) return;
@@ -475,6 +487,8 @@ function startStore() {
     },
 
     shop() {
+      { const cc = catOf(params.get("category"));
+        seo(cc ? { title: `${cname(cc)} | Shop | ${S.name}`, desc: `Buy ${cname(cc).toLowerCase()} from ${S.name}. Customized sizes, bulk hospital orders and delivery across Pakistan.`, path: `shop.html?category=${encodeURIComponent(cc.id)}` } : { path: "shop.html" }); }
       const state = { q: params.get("q") || "", brands: new Set(params.getAll("brand")), cat: params.get("category") || "", sort: params.get("sort") || "featured" };
       $("#filters").innerHTML = `<details id="fdet" open><summary>Filters</summary><div class="fin">
         ${BRANDS.length < 2 ? "" : `<div><h3>Brand</h3>`}${BRANDS.length < 2 ? "" : BRANDS.map(b => `<label><input type="checkbox" name="brand" value="${b.id}"${state.brands.has(b.id) ? " checked" : ""}>${esc(b.name)}</label>`).join("") + "</div>"}
@@ -515,8 +529,8 @@ function startStore() {
     brand() {
       const b = brandOf(params.get("id"));
       if (!b) { $("#brandPage").innerHTML = `<div class="pagehead"><h1>Brand not found</h1><p><a href="brands.html">See all brands</a></p></div>`; return; }
-      document.title = `${b.name} | ${S.name}`;
       const list = PRODUCTS.filter(p => p.brand === b.id);
+      seo({ title: `${b.name} | ${S.name}`, desc: `${b.name}: ${b.about || ""} ${list.length} products, delivered all over Pakistan.`, path: `brand.html?id=${encodeURIComponent(b.id)}` });
       const cats = CATS.filter(c => list.some(p => p.category === c.id));
       $("#brandPage").innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brands.html">Brands</a> / ${esc(b.name)}</div>
         <div class="bbanner" style="background:${esc(b.color)}">${bmark(b)}<div><h1>${esc(b.name)}</h1><p>${esc(b.about)}</p></div></div>
@@ -531,7 +545,7 @@ function startStore() {
       const p = productOf(params.get("id")); const root = $("#productPage");
       if (!p) { root.innerHTML = `<div class="pagehead"><h1>Product not found</h1><p><a href="shop.html">Back to the shop</a></p></div>`; return; }
       const b = brandOf(p.brand) || {}; const c = catOf(p.category) || {};
-      document.title = `${p.name} – ${b.name} | ${S.name}`;
+      seo({ title: `${p.name} – ${b.name} | ${S.name}`, desc: `${p.name}${c.name ? " (" + c.name + ")" : ""}. ${p.description || p.desc || ""} Customized sizes, bulk orders and delivery across Pakistan.`, path: `product.html?id=${encodeURIComponent(p.id)}`, image: (p.images || [])[0] });
       const opts = optsOf(p); const sel = opts.map(o => o.values[0] || ""); let img = 0;
       const choice = () => opts.map((o, i) => o.values.length ? sel[i] : "").filter(Boolean).join(", ");
       root.innerHTML = `<div class="crumbs"><a href="index.html">Home</a> / <a href="brand.html?id=${esc(p.brand)}">${esc(b.name)}</a> / <a href="shop.html?category=${esc(p.category)}">${esc(c.name)}</a> / ${esc(p.name)}</div>
