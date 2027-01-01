@@ -344,6 +344,7 @@ function startStore() {
     if (o.title) { document.title = o.title; meta("og:title", o.title, true); }
     if (o.desc) { const d = String(o.desc).replace(/\s+/g, " ").trim().slice(0, 158); meta("description", d); meta("og:description", d, true); }
     if (o.path != null) { const url = SITE_URL + o.path; set('link[rel="canonical"]', () => { const l = document.createElement("link"); l.rel = "canonical"; return l; }, "href", url); meta("og:url", url, true); }
+    if (o.noindex) meta("robots", "noindex, follow");
     if (o.image) meta("og:image", /^https?:/.test(o.image) ? o.image : SITE_URL + o.image.replace(/^\//, ""), true);
   }
 
@@ -528,7 +529,7 @@ function startStore() {
 
     brand() {
       const b = brandOf(params.get("id"));
-      if (!b) { $("#brandPage").innerHTML = `<div class="pagehead"><h1>Brand not found</h1><p><a href="brands.html">See all brands</a></p></div>`; return; }
+      if (!b) { seo({ title: `Brand not found | ${S.name}`, noindex: true }); $("#brandPage").innerHTML = `<div class="pagehead"><h1>Brand not found</h1><p><a href="brands.html">See all brands</a></p></div>`; return; }
       const list = PRODUCTS.filter(p => p.brand === b.id);
       seo({ title: `${b.name} | ${S.name}`, desc: `${b.name}: ${b.about || ""} ${list.length} products, delivered all over Pakistan.`, path: `brand.html?id=${encodeURIComponent(b.id)}` });
       const cats = CATS.filter(c => list.some(p => p.category === c.id));
@@ -543,7 +544,7 @@ function startStore() {
 
     product() {
       const p = productOf(params.get("id")); const root = $("#productPage");
-      if (!p) { root.innerHTML = `<div class="pagehead"><h1>Product not found</h1><p><a href="shop.html">Back to the shop</a></p></div>`; return; }
+      if (!p) { seo({ title: `Product not found | ${S.name}`, noindex: true }); root.innerHTML = `<div class="pagehead"><h1>Product not found</h1><p><a href="shop.html">Back to the shop</a></p></div>`; return; }
       const b = brandOf(p.brand) || {}; const c = catOf(p.category) || {};
       seo({ title: `${p.name} – ${b.name} | ${S.name}`, desc: `${p.name}${c.name ? " (" + c.name + ")" : ""}. ${p.description || p.desc || ""} Customized sizes, bulk orders and delivery across Pakistan.`, path: `product.html?id=${encodeURIComponent(p.id)}`, image: (p.images || [])[0] });
       const opts = optsOf(p); const sel = opts.map(o => o.values[0] || ""); let img = 0;
